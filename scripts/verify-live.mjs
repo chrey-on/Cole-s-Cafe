@@ -79,12 +79,35 @@ async function run() {
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
     await page.waitForTimeout(400);
 
-    // 1. Viewport bounds
+    // 1. Viewport bounds & Welcome Intro check
     const dims = await page.evaluate(() => ({
       sw: document.documentElement.scrollWidth,
       sh: document.documentElement.scrollHeight
     }));
     assert(dims.sw <= 320 && dims.sh <= 550, `Overflow: ${JSON.stringify(dims)}`);
+
+    assert(await page.getByTestId('welcome-intro').isVisible(), 'Welcome intro did not render on initial load');
+    const introBrokenImgs = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll('[data-testid="welcome-intro"] img'))
+        .filter((i) => !i.complete || i.naturalWidth === 0)
+        .map((i) => i.getAttribute('src'));
+    });
+    assert(introBrokenImgs.length === 0, `Broken images in welcome intro: ${introBrokenImgs.join(', ')}`);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '16-welcome-intro.png') });
+
+    // Pick mood on intro & click Open Cole's Cafe -> verify instant audio unlock & phone-audible gains
+    await page.getByTestId('intro-mood-cozy').click();
+    await page.getByTestId('btn-enter-cafe').click();
+    await page.waitForTimeout(420);
+    assert(!(await page.getByTestId('welcome-intro').isVisible()), 'Welcome intro did not dismiss after entering');
+
+    const audioDiag = await page.evaluate(() => window.__COLES_CAFE_DIAG__().audio);
+    assert(audioDiag.initialized && audioDiag.state === 'running', `Audio failed to unlock on enter: ${JSON.stringify(audioDiag)}`);
+    assert(audioDiag.bgmRunning && audioDiag.scheduledBeats >= 1, `BGM scheduler did not start immediately: ${JSON.stringify(audioDiag)}`);
+    assert(
+      audioDiag.effectiveGains.bgm >= 0.35 && audioDiag.effectiveGains.sfx >= 0.6,
+      `Effective gains too quiet for phone speakers: ${JSON.stringify(audioDiag.effectiveGains)}`
+    );
 
     // 2. Iterate all 6 menu tabs and verify all 43 dish sprites load cleanly
     const tabIds = ['bakery', 'breads', 'pinoy', 'desserts', 'drinks', 'fruit'];
@@ -177,6 +200,8 @@ async function run() {
     });
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForTimeout(300);
+    await page.getByTestId('btn-enter-cafe').click();
+    await page.waitForTimeout(250);
 
     const jarBoundsCheck = await page.evaluate(() => {
       const glass = document.querySelector('[data-testid="star-jar-glass"]').getBoundingClientRect();

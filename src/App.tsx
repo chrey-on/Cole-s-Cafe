@@ -12,6 +12,7 @@ import {
 import { GameTray } from './components/GameTray';
 import { ReceiptModal } from './components/ReceiptModal';
 import { TopHud } from './components/TopHud';
+import { WelcomeIntro } from './components/WelcomeIntro';
 import { DOGS, type DogId } from './data/dogs';
 import { HATS, type HatId } from './data/hats';
 import { DISHES, type CategoryId } from './data/menu';
@@ -111,6 +112,7 @@ export const App: React.FC = () => {
   const [worryClouds, setWorryClouds] = useState<WorryCloud[]>(() => createWorryBatch(0));
   const [worryPopCount, setWorryPopCount] = useState<number>(0);
   const [zoomedPolaroid, setZoomedPolaroid] = useState<ColePhoto | null>(null);
+  const [showIntro, setShowIntro] = useState<boolean>(true);
 
   const [drawer, setDrawer] = useState<'none' | 'dogs' | 'audio' | 'notebook'>('none');
   const [audioPrefs, setAudioPrefs] = useState(() => soundEngine.getPrefs());
@@ -203,6 +205,16 @@ export const App: React.FC = () => {
     applyStep();
     holdTimerRef.current = window.setInterval(applyStep, 100);
   }, [selectedDish.prepStyle, stopHold]);
+
+  const handleEnterCafe = () => {
+    soundEngine.unlockAndEnter();
+    setShowIntro(false);
+    if (activeMood === 'overthinking') {
+      setWorryClouds(createWorryBatch(worryPopCount));
+    }
+    setPetBounceKey((k) => k + 1);
+    showDogSpeech('Welcome back, Cole!');
+  };
 
   const handleCycleAmbience = () => {
     soundEngine.unlock();
@@ -531,6 +543,18 @@ export const App: React.FC = () => {
               soundEngine.playSfx('tap');
               setZoomedPolaroid(null);
             }}
+          />
+        )}
+
+        {showIntro && (
+          <WelcomeIntro
+            activeMood={activeMood}
+            onSelectMood={(id) => {
+              soundEngine.unlock();
+              soundEngine.playSfx('tap');
+              setActiveMood(id);
+            }}
+            onEnter={handleEnterCafe}
           />
         )}
       </div>
