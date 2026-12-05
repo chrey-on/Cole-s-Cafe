@@ -158,10 +158,10 @@ class CozySoundEngine {
         if (!AC) return null;
         this.ctx = new AC();
 
-        // Clear muddy sub-bass for crisp phone speakers
+        // Clear muddy low-end boom for crisp phone speakers
         this.highPass = this.ctx.createBiquadFilter();
         this.highPass.type = 'highpass';
-        this.highPass.frequency.setValueAtTime(95, this.ctx.currentTime);
+        this.highPass.frequency.setValueAtTime(140, this.ctx.currentTime);
 
         this.compressor = this.ctx.createDynamicsCompressor();
         this.compressor.threshold.setValueAtTime(-8, this.ctx.currentTime);
@@ -197,7 +197,11 @@ class CozySoundEngine {
           rimData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rimLen * 0.25));
         }
 
-        this.applyGains();
+        // Start BGM & rain silently at 0.0001 so startScheduler() fades them in smoothly; SFX ready immediately
+        const { sfx } = this.getEffectiveGains();
+        this.bgmBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.rainBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.sfxBus.gain.setValueAtTime(sfx, this.ctx.currentTime);
 
         this.ctx.onstatechange = () => {
           if (!this.ctx) return;
@@ -375,8 +379,23 @@ class CozySoundEngine {
     } catch {}
   }
 
+  private fadeInBgm(durationSec = 2.4): void {
+    if (!this.ctx || !this.bgmBus || !this.rainBus) return;
+    const now = this.ctx.currentTime;
+    const { bgm, rain } = this.getEffectiveGains();
+
+    this.bgmBus.gain.cancelScheduledValues(now);
+    this.bgmBus.gain.setValueAtTime(0.0001, now);
+    this.bgmBus.gain.linearRampToValueAtTime(Math.max(0.0001, bgm), now + durationSec);
+
+    this.rainBus.gain.cancelScheduledValues(now);
+    this.rainBus.gain.setValueAtTime(0.0001, now);
+    this.rainBus.gain.linearRampToValueAtTime(Math.max(0.0001, rain), now + Math.max(1.0, durationSec - 0.4));
+  }
+
   private startScheduler(): void {
     if (this.schedulerTimer !== null || typeof window === 'undefined') return;
+    this.fadeInBgm(2.4);
     this.runSchedulerTick();
     this.schedulerTimer = window.setInterval(() => {
       if (this.prefs.bgmEnabled && !document.hidden) {
@@ -389,6 +408,11 @@ class CozySoundEngine {
     if (this.schedulerTimer !== null) {
       window.clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
+    }
+    if (this.ctx && this.bgmBus && this.rainBus) {
+      const now = this.ctx.currentTime;
+      this.bgmBus.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.rainBus.gain.setTargetAtTime(0.0001, now, 0.08);
     }
   }
 
@@ -430,7 +454,7 @@ class CozySoundEngine {
         subGain.gain.setValueAtTime(0.32, time);
 
         gain.gain.setValueAtTime(0.001, time);
-        gain.gain.linearRampToValueAtTime(0.22, time + 0.05);
+        gain.gain.linearRampToValueAtTime(0.15, time + 0.14);
         gain.gain.exponentialRampToValueAtTime(0.001, time + STEP_DUR_SEC * 7.6);
 
         osc1.connect(gain);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coles-cafe-v4';
+const CACHE_NAME = 'coles-cafe-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
