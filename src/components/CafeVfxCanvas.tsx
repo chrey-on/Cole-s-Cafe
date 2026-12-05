@@ -4,8 +4,10 @@ import type { PrepStyle } from '../data/menu';
 
 export interface VfxBurstEvent {
   id: number;
-  type: 'topping' | 'pet' | 'swirl' | 'serve' | 'golden';
+  type: 'topping' | 'pet' | 'swirl' | 'serve' | 'golden' | 'worryPop';
   color?: string;
+  x?: number;
+  y?: number;
 }
 
 interface CafeVfxCanvasProps {
@@ -66,7 +68,28 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
     if (!burst || burst.id === lastBurstIdRef.current) return;
     lastBurstIdRef.current = burst.id;
 
-    if (burst.type === 'topping') {
+    if (burst.type === 'worryPop') {
+      const bx = burst.x ?? 66;
+      const by = burst.y ?? 92;
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.25;
+        const speed = 1.1 + Math.random() * 1.9;
+        pushParticle({
+          x: bx,
+          y: by,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          size: 4 + Math.random() * 2.5,
+          alpha: 1,
+          life: 0,
+          maxLife: 38 + Math.random() * 12,
+          color: i % 2 === 0 ? '#fde047' : '#fbcfe8',
+          kind: 'sparkle',
+          rot: Math.random() * Math.PI,
+          vRot: 0.12
+        });
+      }
+    } else if (burst.type === 'topping') {
       for (let i = 0; i < 12; i++) {
         const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
         const speed = 1.2 + Math.random() * 1.8;

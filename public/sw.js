@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coles-cafe-v1';
+const CACHE_NAME = 'coles-cafe-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const CORE_ASSETS = [
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png',
+  './assets/cole-1.jpg',
+  './assets/cole-2.jpg',
+  './assets/cole-3.jpg',
   './assets/dog-golden.png',
   './assets/dog-pom.png',
   './assets/dog-bully.png',
@@ -20,7 +23,39 @@ const CORE_ASSETS = [
   './assets/dish-matcha.png',
   './assets/dish-chocolate.png',
   './assets/dish-icecream.png',
-  './assets/dish-fruitbowl.png'
+  './assets/dish-fruitbowl.png',
+  './assets/dish-ensaymada.png',
+  './assets/dish-croissant.png',
+  './assets/dish-pandesal.png',
+  './assets/dish-garlicbread.png',
+  './assets/dish-bananabread.png',
+  './assets/dish-muffin.png',
+  './assets/dish-donut.png',
+  './assets/dish-waffle.png',
+  './assets/dish-pancake.png',
+  './assets/dish-swissroll.png',
+  './assets/dish-halohalo.png',
+  './assets/dish-maja.png',
+  './assets/dish-ube.png',
+  './assets/dish-turon.png',
+  './assets/dish-taho.png',
+  './assets/dish-cassava.png',
+  './assets/dish-bibingka.png',
+  './assets/dish-lavacake.png',
+  './assets/dish-cheesecake.png',
+  './assets/dish-crepe.png',
+  './assets/dish-mousse.png',
+  './assets/dish-bananasplit.png',
+  './assets/dish-fondue.png',
+  './assets/dish-matchasundae.png',
+  './assets/dish-icedmatcha.png',
+  './assets/dish-boba.png',
+  './assets/dish-mangoshake.png',
+  './assets/dish-lycheetea.png',
+  './assets/dish-milkshake.png',
+  './assets/dish-macchiato.png',
+  './assets/dish-honeydewsago.png',
+  './assets/dish-applepie.png'
 ];
 
 self.addEventListener('install', (event) => {

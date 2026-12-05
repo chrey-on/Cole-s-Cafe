@@ -1,15 +1,28 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine, type AmbienceId } from './audio/soundEngine';
-import { CafeScene } from './components/CafeScene';
+import { CafeScene, type WorryCloud } from './components/CafeScene';
 import type { VfxBurstEvent } from './components/CafeVfxCanvas';
-import { AudioDrawer, DogsMoodDrawer, NotebookDrawer, type KeepsakeEntry } from './components/Drawers';
+import {
+  AudioDrawer,
+  DogsMoodDrawer,
+  NotebookDrawer,
+  PolaroidModal,
+  type KeepsakeEntry
+} from './components/Drawers';
 import { GameTray } from './components/GameTray';
 import { ReceiptModal } from './components/ReceiptModal';
 import { TopHud } from './components/TopHud';
 import { DOGS, type DogId } from './data/dogs';
 import { HATS, type HatId } from './data/hats';
 import { DISHES, type CategoryId } from './data/menu';
-import { GOLDEN_VOUCHERS, MOOD_NOTES, type MoodId } from './data/notes';
+import {
+  GOLDEN_VOUCHERS,
+  MOOD_NOTES,
+  WORRY_CLOUD_LABELS,
+  WORRY_POP_REASSURANCES,
+  type MoodId
+} from './data/notes';
+import type { ColePhoto } from './data/photos';
 
 const STATE_KEY = 'coles_cafe_save_v1';
 
@@ -49,6 +62,24 @@ function loadSavedProgress(): SavedProgress {
   }
 }
 
+const CLOUD_POSITIONS: { xPct: number; yPct: number }[] = [
+  { xPct: 34, yPct: 24 },
+  { xPct: 68, yPct: 50 },
+  { xPct: 38, yPct: 78 }
+];
+
+function createWorryBatch(seedOffset = 0): WorryCloud[] {
+  return CLOUD_POSITIONS.map((pos, idx) => {
+    const label = WORRY_CLOUD_LABELS[(seedOffset + idx * 3) % WORRY_CLOUD_LABELS.length];
+    return {
+      id: `${Date.now()}-${seedOffset}-${idx}`,
+      label,
+      xPct: pos.xPct,
+      yPct: pos.yPct
+    };
+  });
+}
+
 export const App: React.FC = () => {
   const initial = useRef(loadSavedProgress()).current;
 
@@ -77,6 +108,10 @@ export const App: React.FC = () => {
   const [speechText, setSpeechText] = useState<string | null>(null);
   const [vfxBurst, setVfxBurst] = useState<VfxBurstEvent | null>(null);
 
+  const [worryClouds, setWorryClouds] = useState<WorryCloud[]>(() => createWorryBatch(0));
+  const [worryPopCount, setWorryPopCount] = useState<number>(0);
+  const [zoomedPolaroid, setZoomedPolaroid] = useState<ColePhoto | null>(null);
+
   const [drawer, setDrawer] = useState<'none' | 'dogs' | 'audio' | 'notebook'>('none');
   const [audioPrefs, setAudioPrefs] = useState(() => soundEngine.getPrefs());
 
@@ -87,7 +122,6 @@ export const App: React.FC = () => {
   const selectedDish = DISHES.find((d) => d.id === selectedDishId) || DISHES[0];
   const activeDog = DOGS[activeDogId];
 
-  // Persist core progress
   useEffect(() => {
     try {
       const payload: SavedProgress = {
@@ -99,12 +133,9 @@ export const App: React.FC = () => {
         keepsakes
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
   }, [stars, orderCount, activeDogId, activeHatId, activeMood, keepsakes]);
 
-  // Sync ambience with sound engine & expose diagnostic state for verification
   useEffect(() => {
     soundEngine.setAmbience(ambience);
   }, [ambience]);
@@ -119,7 +150,6 @@ export const App: React.FC = () => {
     });
   }, [stars, orderCount, step, audioPrefs]);
 
-  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       if (holdTimerRef.current !== null) clearInterval(holdTimerRef.current);
@@ -127,17 +157,20 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const triggerBurst = useCallback((type: VfxBurstEvent['type'], color?: string) => {
-    burstIdRef.current += 1;
-    setVfxBurst({ id: burstIdRef.current, type, color });
-  }, []);
+  const triggerBurst = useCallback(
+    (type: VfxBurstEvent['type'], color?: string, x?: number, y?: number) => {
+      burstIdRef.current += 1;
+      setVfxBurst({ id: burstIdRef.current, type, color, x, y });
+    },
+    []
+  );
 
   const showDogSpeech = useCallback((line: string) => {
     setSpeechText(line);
     if (speechTimerRef.current !== null) clearTimeout(speechTimerRef.current);
     speechTimerRef.current = window.setTimeout(() => {
       setSpeechText(null);
-    }, 2200);
+    }, 2400);
   }, []);
 
   const stopHold = useCallback(() => {
@@ -153,7 +186,7 @@ export const App: React.FC = () => {
     stopHold();
     setIsHolding(true);
 
-    const stepAmount = activeMood === 'overthinking' ? 3 : 6;
+    const stepAmount = 6;
     const applyStep = () => {
       setProgress((prev) => {
         const next = Math.min(100, prev + stepAmount);
@@ -169,7 +202,7 @@ export const App: React.FC = () => {
 
     applyStep();
     holdTimerRef.current = window.setInterval(applyStep, 100);
-  }, [activeMood, selectedDish.prepStyle, stopHold]);
+  }, [selectedDish.prepStyle, stopHold]);
 
   const handleCycleAmbience = () => {
     soundEngine.unlock();
@@ -184,6 +217,23 @@ export const App: React.FC = () => {
     triggerBurst('pet');
     const line = activeDog.lines[Math.floor(Math.random() * activeDog.lines.length)];
     showDogSpeech(line);
+  };
+
+  const handlePopWorryCloud = (cloud: WorryCloud, sceneX: number, sceneY: number) => {
+    soundEngine.unlock();
+    soundEngine.playSfx('topping');
+    triggerBurst('worryPop', '#fde047', sceneX, sceneY);
+    setPetBounceKey((k) => k + 1);
+
+    const nextCount = worryPopCount + 1;
+    setWorryPopCount(nextCount);
+    const reassurance = WORRY_POP_REASSURANCES[(nextCount - 1) % WORRY_POP_REASSURANCES.length];
+    showDogSpeech(reassurance);
+
+    setWorryClouds((prev) => {
+      const remaining = prev.filter((c) => c.id !== cloud.id);
+      return remaining.length > 0 ? remaining : createWorryBatch(nextCount);
+    });
   };
 
   const handleSelectCategory = (cat: CategoryId) => {
@@ -364,7 +414,14 @@ export const App: React.FC = () => {
           jiggleKey={jiggleKey}
           speechText={speechText}
           vfxBurst={vfxBurst}
+          worryClouds={worryClouds}
           onPetDog={handlePetDog}
+          onPopWorryCloud={handlePopWorryCloud}
+          onOpenPolaroid={(photo) => {
+            soundEngine.unlock();
+            soundEngine.playSfx('tap');
+            setZoomedPolaroid(photo);
+          }}
         />
 
         <GameTray
@@ -374,7 +431,6 @@ export const App: React.FC = () => {
           progress={progress}
           selectedToppings={selectedToppings}
           finishedStep={finishedStep}
-          mood={activeMood}
           onSelectCategory={handleSelectCategory}
           onSelectDish={handleSelectDish}
           onStartMaking={handleStartMaking}
@@ -419,6 +475,9 @@ export const App: React.FC = () => {
             onSelectMood={(id) => {
               soundEngine.playSfx('tap');
               setActiveMood(id);
+              if (id === 'overthinking') {
+                setWorryClouds(createWorryBatch(worryPopCount));
+              }
             }}
             onClose={() => {
               soundEngine.playSfx('tap');
@@ -461,6 +520,16 @@ export const App: React.FC = () => {
             onClose={() => {
               soundEngine.playSfx('tap');
               setDrawer('none');
+            }}
+          />
+        )}
+
+        {zoomedPolaroid && (
+          <PolaroidModal
+            photo={zoomedPolaroid}
+            onClose={() => {
+              soundEngine.playSfx('tap');
+              setZoomedPolaroid(null);
             }}
           />
         )}

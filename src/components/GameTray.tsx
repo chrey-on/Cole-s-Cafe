@@ -1,6 +1,6 @@
 import React from 'react';
 import { CATEGORIES, DISHES, type CategoryId, type MenuDish } from '../data/menu';
-import type { MoodId } from '../data/notes';
+import { FoodToppingSvg } from './FoodToppingSvg';
 
 interface GameTrayProps {
   step: 1 | 2 | 3;
@@ -9,7 +9,6 @@ interface GameTrayProps {
   progress: number;
   selectedToppings: string[];
   finishedStep: boolean;
-  mood: MoodId;
   onSelectCategory: (cat: CategoryId) => void;
   onSelectDish: (dishId: string) => void;
   onStartMaking: () => void;
@@ -28,7 +27,6 @@ export const GameTray: React.FC<GameTrayProps> = ({
   progress,
   selectedToppings,
   finishedStep,
-  mood,
   onSelectCategory,
   onSelectDish,
   onStartMaking,
@@ -48,8 +46,8 @@ export const GameTray: React.FC<GameTrayProps> = ({
     >
       {step === 1 ? (
         <div className="flex flex-col justify-between h-full">
-          {/* 4 Category Tabs */}
-          <div className="grid grid-cols-4 gap-1">
+          {/* 6 Scrollable Category Tabs */}
+          <div className="flex gap-1 overflow-x-auto pb-0.5 cozy-scroll shrink-0">
             {CATEGORIES.map((c) => {
               const active = c.id === category;
               return (
@@ -58,7 +56,7 @@ export const GameTray: React.FC<GameTrayProps> = ({
                   type="button"
                   data-testid={`tab-${c.id}`}
                   onClick={() => onSelectCategory(c.id)}
-                  className={`py-1 rounded-lg border-2 border-[#5c3d2e] text-[12px] font-bold cursor-pointer transition-all ${
+                  className={`px-2 py-1 rounded-lg border-2 border-[#5c3d2e] text-[11.5px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                     active
                       ? 'bg-[#fde68a] text-[#4a3222] border-b-[3px] shadow-sm'
                       : 'bg-[#fffaf2] text-[#785134] hover:bg-[#fef3c7]'
@@ -70,8 +68,8 @@ export const GameTray: React.FC<GameTrayProps> = ({
             })}
           </div>
 
-          {/* 2x2 Dish Grid */}
-          <div className="grid grid-cols-2 gap-1.5 my-1">
+          {/* Scrollable 2-Column Dish Grid */}
+          <div className="grid grid-cols-2 gap-1.5 my-1 max-h-[94px] overflow-y-auto cozy-scroll pr-0.5">
             {categoryDishes.map((d) => {
               const selected = d.id === selectedDish.id;
               return (
@@ -80,7 +78,7 @@ export const GameTray: React.FC<GameTrayProps> = ({
                   type="button"
                   data-testid={`dish-btn-${d.id}`}
                   onClick={() => onSelectDish(d.id)}
-                  className={`h-[44px] px-1.5 rounded-xl border-2 border-[#5c3d2e] flex items-center gap-1.5 text-left cursor-pointer transition-all ${
+                  className={`h-[43px] px-1.5 rounded-xl border-2 border-[#5c3d2e] flex items-center gap-1.5 text-left cursor-pointer transition-all ${
                     selected
                       ? 'bg-[#fef3c7] border-b-[3px] ring-1 ring-[#f59e0b]'
                       : 'bg-[#fffaf2] hover:bg-[#fff8ee]'
@@ -91,18 +89,12 @@ export const GameTray: React.FC<GameTrayProps> = ({
                     alt=""
                     className="w-7 h-7 object-contain shrink-0"
                   />
-                  <span className="text-[12px] font-bold text-[#4a3222] leading-tight line-clamp-2">
+                  <span className="text-[11.5px] font-bold text-[#4a3222] leading-tight line-clamp-2">
                     {d.name}
                   </span>
                 </button>
               );
             })}
-
-            {category === 'fruit' && (
-              <div className="h-[44px] px-2 rounded-xl border-2 border-dashed border-[#5c3d2e] bg-[#fffaf2]/85 flex items-center justify-center text-[12px] font-semibold text-[#785134] text-center">
-                All 7 favorite fruits!
-              </div>
-            )}
           </div>
 
           {/* Chunky 3D Start Button */}
@@ -110,7 +102,7 @@ export const GameTray: React.FC<GameTrayProps> = ({
             type="button"
             data-testid="btn-start-making"
             onClick={onStartMaking}
-            className="font-display w-full py-2 rounded-xl border-2 border-[#5c3d2e] border-b-[4px] bg-[#fde68a] text-[#4a3222] text-[14px] font-bold active:border-b-2 active:translate-y-[2px] cursor-pointer transition-all"
+            className="font-display w-full py-2 rounded-xl border-2 border-[#5c3d2e] border-b-[4px] bg-[#fde68a] text-[#4a3222] text-[14px] font-bold active:border-b-2 active:translate-y-[2px] cursor-pointer transition-all shrink-0"
           >
             Start Making!
           </button>
@@ -144,7 +136,7 @@ export const GameTray: React.FC<GameTrayProps> = ({
                 onPointerCancel={onStopHold}
                 className="flex-1 py-1 rounded-lg border-2 border-[#5c3d2e] border-b-[3px] bg-[#fde68a] text-[12px] font-bold text-[#4a3222] active:border-b-2 active:translate-y-[1px] cursor-pointer select-none"
               >
-                {mood === 'overthinking' ? 'Hold · 4s Breath' : `Hold: ${selectedDish.actionLabel}`}
+                {`Hold: ${selectedDish.actionLabel}`}
               </button>
               <button
                 type="button"
@@ -157,7 +149,7 @@ export const GameTray: React.FC<GameTrayProps> = ({
             </div>
           </div>
 
-          {/* Toppings Pills */}
+          {/* Toppings Pills with Real Illustrated Mini Food Icons */}
           <div
             className={
               selectedDish.toppings.length > 4
@@ -174,17 +166,18 @@ export const GameTray: React.FC<GameTrayProps> = ({
                   type="button"
                   data-testid={`topping-${t.id}`}
                   onClick={() => onToggleTopping(t.id)}
-                  className={`${
+                  className={`inline-flex items-center gap-1 ${
                     isCompact
                       ? 'px-1.5 py-0.5 rounded-lg border-2 border-[#5c3d2e] text-[11px] font-bold leading-tight whitespace-nowrap cursor-pointer transition-all'
-                      : 'py-1 px-1.5 rounded-lg border-2 border-[#5c3d2e] text-[12px] font-bold cursor-pointer truncate transition-all'
+                      : 'py-0.5 px-1.5 rounded-lg border-2 border-[#5c3d2e] text-[12px] font-bold cursor-pointer truncate transition-all'
                   } ${
                     active
                       ? 'bg-[#fde68a] text-[#4a3222]'
                       : 'bg-[#fffaf2] text-[#785134] hover:bg-[#fef3c7]'
                   }`}
                 >
-                  {active ? `✓ ${t.label}` : `${t.emoji} ${t.label}`}
+                  <FoodToppingSvg kind={t.visualKind} className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{active ? `✓ ${t.label}` : t.label}</span>
                 </button>
               );
             })}

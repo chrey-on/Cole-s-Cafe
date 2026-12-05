@@ -1,11 +1,14 @@
-export type CategoryId = 'bakery' | 'chilled' | 'drinks' | 'fruit';
+import type { ToppingVisualKind } from '../components/FoodToppingSvg';
+
+export type CategoryId = 'bakery' | 'breads' | 'pinoy' | 'desserts' | 'drinks' | 'fruit';
 export type PrepStyle = 'warm' | 'layer' | 'pour' | 'toss';
+export type ToppingZone = 'plate' | 'cup' | 'bowl';
 
 export interface ToppingOption {
   id: string;
   label: string;
   color: string;
-  emoji: string;
+  visualKind: ToppingVisualKind;
 }
 
 export interface MenuDish {
@@ -17,6 +20,7 @@ export interface MenuDish {
   prepStyle: PrepStyle;
   isWarm: boolean;
   pourColor: string;
+  toppingZone: ToppingZone;
   actionLabel: string;
   finishLabel: string;
   toppings: ToppingOption[];
@@ -24,218 +28,296 @@ export interface MenuDish {
 
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: 'bakery', label: 'Bakery' },
-  { id: 'chilled', label: 'Chilled' },
+  { id: 'breads', label: 'Breads' },
+  { id: 'pinoy', label: 'Pinoy' },
+  { id: 'desserts', label: 'Desserts' },
   { id: 'drinks', label: 'Drinks' },
-  { id: 'fruit', label: 'Fruit' }
+  { id: 'fruit', label: 'Fruits' }
 ];
 
+const t = (id: string, label: string, color: string, visualKind: ToppingVisualKind): ToppingOption => ({
+  id,
+  label,
+  color,
+  visualKind
+});
+
 export const DISHES: MenuDish[] = [
-  // BAKERY
+  // BAKERY (7)
   {
-    id: 'cinnamon',
-    category: 'bakery',
-    name: 'Cinnamon Roll',
-    subtitle: 'Warm swirl & cream glaze',
-    sprite: './assets/dish-cinnamon.png',
-    prepStyle: 'warm',
-    isWarm: true,
-    pourColor: '#fffbeb',
-    actionLabel: 'Warm Up',
-    finishLabel: 'Plate Warm',
-    toppings: [
-      { id: 'chocolates', label: 'Chocolates', color: '#6b3e26', emoji: '🍫' },
-      { id: 'glaze', label: 'Cream Glaze', color: '#fffbeb', emoji: '🥛' },
-      { id: 'banana', label: 'Banana', color: '#fde047', emoji: '🍌' },
-      { id: 'icecream', label: 'Ice Cream', color: '#fef3c7', emoji: '🍨' }
-    ]
+    id: 'cinnamon', category: 'bakery', name: 'Cinnamon Roll', subtitle: 'Warm swirl & cream glaze',
+    sprite: './assets/dish-cinnamon.png', prepStyle: 'warm', isWarm: true, pourColor: '#fffbeb', toppingZone: 'plate',
+    actionLabel: 'Warm Up', finishLabel: 'Plate Warm',
+    toppings: [t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('glaze', 'Cream Glaze', '#fffbeb', 'glaze'), t('banana', 'Banana', '#fde047', 'banana'), t('icecream', 'Ice Cream', '#fef3c7', 'icecream')]
   },
   {
-    id: 'bread',
-    category: 'bakery',
-    name: 'Warm Bread',
-    subtitle: 'Soft brioche & butter',
-    sprite: './assets/dish-bread.png',
-    prepStyle: 'warm',
-    isWarm: true,
-    pourColor: '#fde047',
-    actionLabel: 'Toast Warm',
-    finishLabel: 'Plate Warm',
-    toppings: [
-      { id: 'blueberry', label: 'Blueberry', color: '#60a5fa', emoji: '🫐' },
-      { id: 'chocolates', label: 'Chocolates', color: '#6b3e26', emoji: '🍫' },
-      { id: 'honey', label: 'Honey', color: '#f59e0b', emoji: '🍯' },
-      { id: 'butter', label: 'Extra Butter', color: '#fef08a', emoji: '🧈' }
-    ]
+    id: 'brownie', category: 'bakery', name: 'Brownie & Cookies', subtitle: 'Fudgy square & crisp cookie',
+    sprite: './assets/dish-brownie.png', prepStyle: 'warm', isWarm: true, pourColor: '#5c280a', toppingZone: 'plate',
+    actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
+    toppings: [t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('icecream', 'Ice Cream', '#fff1f2', 'icecream'), t('banana', 'Banana', '#fde047', 'banana'), t('caramel', 'Caramel', '#d97706', 'caramel')]
   },
   {
-    id: 'brownie',
-    category: 'bakery',
-    name: 'Brownie & Cookies',
-    subtitle: 'Fudgy square & crisp cookie',
-    sprite: './assets/dish-brownie.png',
-    prepStyle: 'warm',
-    isWarm: true,
-    pourColor: '#5c280a',
-    actionLabel: 'Warm Bake',
-    finishLabel: 'Plate Warm',
-    toppings: [
-      { id: 'chocolates', label: 'Chocolates', color: '#6b3e26', emoji: '🍫' },
-      { id: 'icecream', label: 'Ice Cream', color: '#fff1f2', emoji: '🍨' },
-      { id: 'banana', label: 'Banana', color: '#fde047', emoji: '🍌' },
-      { id: 'caramel', label: 'Caramel', color: '#d97706', emoji: '🍮' }
-    ]
+    id: 'muffin', category: 'bakery', name: 'Blueberry Muffin', subtitle: 'Soft crumb & juicy berries',
+    sprite: './assets/dish-muffin.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde68a', toppingZone: 'plate',
+    actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
+    toppings: [t('blueberry', 'Blueberry', '#3b82f6', 'blueberry'), t('butter', 'Warm Butter', '#fde047', 'butter'), t('cream', 'Sweet Cream', '#fffbeb', 'cream'), t('honey', 'Honey', '#f59e0b', 'honey')]
+  },
+  {
+    id: 'donut', category: 'bakery', name: 'Choco Donut', subtitle: 'Glossy chocolate glaze ring',
+    sprite: './assets/dish-donut.png', prepStyle: 'warm', isWarm: true, pourColor: '#6b3e26', toppingZone: 'plate',
+    actionLabel: 'Glaze Ring', finishLabel: 'Plate Warm',
+    toppings: [t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('marshmallows', 'Marshmallows', '#ffffff', 'marshmallows'), t('caramel', 'Caramel', '#d97706', 'caramel'), t('cookies', 'Cookie Bits', '#d97706', 'cookies')]
+  },
+  {
+    id: 'waffle', category: 'bakery', name: 'Crispy Waffle', subtitle: 'Golden pockets & melting butter',
+    sprite: './assets/dish-waffle.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
+    actionLabel: 'Toast Crisp', finishLabel: 'Plate Warm',
+    toppings: [t('butter', 'Butter', '#fde047', 'butter'), t('icecream', 'Ice Cream', '#fffbeb', 'icecream'), t('banana', 'Banana', '#fef08a', 'banana'), t('honey', 'Maple Honey', '#d97706', 'honey')]
+  },
+  {
+    id: 'pancake', category: 'bakery', name: 'Fluffy Pancakes', subtitle: 'Tall warm stack & syrup',
+    sprite: './assets/dish-pancake.png', prepStyle: 'warm', isWarm: true, pourColor: '#d97706', toppingZone: 'plate',
+    actionLabel: 'Warm Stack', finishLabel: 'Plate Warm',
+    toppings: [t('butter', 'Butter', '#fde047', 'butter'), t('blueberry', 'Blueberry', '#3b82f6', 'blueberry'), t('banana', 'Banana', '#fef08a', 'banana'), t('cream', 'Whipped Cream', '#fffbeb', 'cream')]
+  },
+  {
+    id: 'swissroll', category: 'bakery', name: 'Matcha Swiss Roll', subtitle: 'Pillowy matcha sponge & cream',
+    sprite: './assets/dish-swissroll.png', prepStyle: 'layer', isWarm: false, pourColor: '#84cc16', toppingZone: 'plate',
+    actionLabel: 'Chill Roll', finishLabel: 'Plate Soft',
+    toppings: [t('dust', 'Matcha Dust', '#4d7c0f', 'dust'), t('cream', 'Whipped Cream', '#fffbeb', 'cream'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('lychee', 'Lychee', '#fbcfe8', 'lychee')]
   },
 
-  // CHILLED DESSERTS
+  // BREADS (5)
   {
-    id: 'graham',
-    category: 'chilled',
-    name: 'Mango Graham',
-    subtitle: 'Layered cream, mango & graham',
-    sprite: './assets/dish-graham.png',
-    prepStyle: 'layer',
-    isWarm: false,
-    pourColor: '#fbbf24',
-    actionLabel: 'Layer & Chill',
-    finishLabel: 'Gentle Jiggle',
-    toppings: [
-      { id: 'mango', label: 'Extra Mango', color: '#f59e0b', emoji: '🥭' },
-      { id: 'graham', label: 'Graham Crumbs', color: '#d97706', emoji: '🍪' },
-      { id: 'cream', label: 'Sweet Cream', color: '#fffbeb', emoji: '🥛' },
-      { id: 'chocolates', label: 'Chocolates', color: '#6b3e26', emoji: '🍫' }
-    ]
+    id: 'bread', category: 'breads', name: 'Warm Brioche', subtitle: 'Soft toasted bread & butter',
+    sprite: './assets/dish-bread.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'plate',
+    actionLabel: 'Toast Warm', finishLabel: 'Plate Warm',
+    toppings: [t('blueberry', 'Blueberry', '#60a5fa', 'blueberry'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('honey', 'Honey', '#f59e0b', 'honey'), t('butter', 'Extra Butter', '#fef08a', 'butter')]
   },
   {
-    id: 'flan',
-    category: 'chilled',
-    name: 'Leche Flan',
-    subtitle: 'Silky custard & amber caramel',
-    sprite: './assets/dish-flan.png',
-    prepStyle: 'layer',
-    isWarm: false,
-    pourColor: '#b45309',
-    actionLabel: 'Chill Custard',
-    finishLabel: 'Gentle Jiggle',
-    toppings: [
-      { id: 'caramel', label: 'Caramel', color: '#b45309', emoji: '🍯' },
-      { id: 'mango', label: 'Mango Cubes', color: '#f59e0b', emoji: '🥭' },
-      { id: 'icecream', label: 'Ice Cream', color: '#fffbeb', emoji: '🍨' },
-      { id: 'blueberry', label: 'Blueberry', color: '#60a5fa', emoji: '🫐' }
-    ]
+    id: 'ensaymada', category: 'breads', name: 'Cheesy Ensaymada', subtitle: 'Pillowy brioche, butter & cheese',
+    sprite: './assets/dish-ensaymada.png', prepStyle: 'warm', isWarm: true, pourColor: '#fef08a', toppingZone: 'plate',
+    actionLabel: 'Warm Soft', finishLabel: 'Plate Warm',
+    toppings: [t('cheese', 'Extra Cheese', '#fde047', 'cheese'), t('butter', 'Melted Butter', '#fef9c3', 'butter'), t('ube', 'Ube Jam', '#a855f7', 'ube'), t('cream', 'Sweet Cream', '#fffbeb', 'cream')]
   },
   {
-    id: 'buko',
-    category: 'chilled',
-    name: 'Buko Pandan Salad',
-    subtitle: 'Creamy pandan, buko & fruit',
-    sprite: './assets/dish-buko.png',
-    prepStyle: 'layer',
-    isWarm: false,
-    pourColor: '#4ade80',
-    actionLabel: 'Layer & Chill',
-    finishLabel: 'Gentle Jiggle',
-    toppings: [
-      { id: 'buko', label: 'Buko Strips', color: '#ffffff', emoji: '🥥' },
-      { id: 'lychee', label: 'Lychee', color: '#fbcfe8', emoji: '🍒' },
-      { id: 'honeydew', label: 'Honeydew', color: '#86efac', emoji: '🍈' },
-      { id: 'cream', label: 'Sweet Cream', color: '#fffbeb', emoji: '🥛' }
-    ]
+    id: 'croissant', category: 'breads', name: 'Butter Croissant', subtitle: 'Flaky golden crescent pastry',
+    sprite: './assets/dish-croissant.png', prepStyle: 'warm', isWarm: true, pourColor: '#fbbf24', toppingZone: 'plate',
+    actionLabel: 'Warm Crisp', finishLabel: 'Plate Warm',
+    toppings: [t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('butter', 'Butter', '#fde047', 'butter'), t('honey', 'Honey', '#f59e0b', 'honey'), t('cream', 'Cream', '#fffbeb', 'cream')]
   },
   {
-    id: 'tiramisu',
-    category: 'chilled',
-    name: 'Coffee Jelly Tiramisu',
-    subtitle: 'Espresso jelly & cocoa cream',
-    sprite: './assets/dish-tiramisu.png',
-    prepStyle: 'layer',
-    isWarm: false,
-    pourColor: '#78350f',
-    actionLabel: 'Layer & Chill',
-    finishLabel: 'Gentle Jiggle',
-    toppings: [
-      { id: 'cocoa', label: 'Cocoa Dust', color: '#5c280a', emoji: '🍫' },
-      { id: 'jelly', label: 'Coffee Jelly', color: '#292524', emoji: '☕' },
-      { id: 'cream', label: 'Mascarpone', color: '#fffbeb', emoji: '🥛' },
-      { id: 'cookies', label: 'Cookie Bits', color: '#d97706', emoji: '🍪' }
-    ]
+    id: 'pandesal', category: 'breads', name: 'Warm Pandesal', subtitle: 'Freshly baked Filipino rolls',
+    sprite: './assets/dish-pandesal.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde68a', toppingZone: 'plate',
+    actionLabel: 'Warm Rolls', finishLabel: 'Plate Warm',
+    toppings: [t('cheese', 'Cheese', '#fde047', 'cheese'), t('butter', 'Butter', '#fef08a', 'butter'), t('chocolates', 'Choco Spread', '#6b3e26', 'chocolates'), t('ube', 'Ube Halaya', '#a855f7', 'ube')]
+  },
+  {
+    id: 'garlicbread', category: 'breads', name: 'Garlic Butter Bread', subtitle: 'Crispy toasty herb slices',
+    sprite: './assets/dish-garlicbread.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'plate',
+    actionLabel: 'Toast Crisp', finishLabel: 'Plate Warm',
+    toppings: [t('butter', 'Garlic Butter', '#fde047', 'butter'), t('cheese', 'Melted Cheese', '#facc15', 'cheese'), t('cream', 'Cream Dip', '#fffbeb', 'cream'), t('honey', 'Honey Glaze', '#f59e0b', 'honey')]
+  },
+  {
+    id: 'bananabread', category: 'breads', name: 'Choco Banana Bread', subtitle: 'Moist banana loaf & choco chips',
+    sprite: './assets/dish-bananabread.png', prepStyle: 'warm', isWarm: true, pourColor: '#b45309', toppingZone: 'plate',
+    actionLabel: 'Warm Loaf', finishLabel: 'Plate Warm',
+    toppings: [t('banana', 'Banana', '#fef08a', 'banana'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('butter', 'Butter', '#fde047', 'butter'), t('caramel', 'Caramel', '#d97706', 'caramel')]
   },
 
-  // DRINKS & SCOOPS
+  // PINOY SWEETS (10)
   {
-    id: 'matcha',
-    category: 'drinks',
-    name: 'Matcha Latte',
-    subtitle: 'Earthy matcha & creamy milk',
-    sprite: './assets/dish-matcha.png',
-    prepStyle: 'pour',
-    isWarm: true,
-    pourColor: '#65a30d',
-    actionLabel: 'Pour Matcha',
-    finishLabel: 'Swirl Gently',
-    toppings: [
-      { id: 'foam', label: 'Oat Foam', color: '#fffbeb', emoji: '☁️' },
-      { id: 'dust', label: 'Matcha Dust', color: '#4d7c0f', emoji: '🍵' },
-      { id: 'honey', label: 'Honey', color: '#f59e0b', emoji: '🍯' },
-      { id: 'icecream', label: 'Ice Cream', color: '#fef3c7', emoji: '🍨' }
-    ]
+    id: 'graham', category: 'pinoy', name: 'Mango Graham', subtitle: 'Layered cream, mango & graham',
+    sprite: './assets/dish-graham.png', prepStyle: 'layer', isWarm: false, pourColor: '#fbbf24', toppingZone: 'cup',
+    actionLabel: 'Layer & Chill', finishLabel: 'Gentle Jiggle',
+    toppings: [t('mango', 'Extra Mango', '#f59e0b', 'mango'), t('graham', 'Graham', '#d97706', 'graham'), t('cream', 'Sweet Cream', '#fffbeb', 'cream'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates')]
   },
   {
-    id: 'chocolate',
-    category: 'drinks',
-    name: 'Hot Chocolate',
-    subtitle: 'Rich melted chocolate comfort',
-    sprite: './assets/dish-chocolate.png',
-    prepStyle: 'pour',
-    isWarm: true,
-    pourColor: '#78350f',
-    actionLabel: 'Pour Cocoa',
-    finishLabel: 'Swirl Gently',
-    toppings: [
-      { id: 'marshmallows', label: 'Marshmallows', color: '#ffffff', emoji: '☁️' },
-      { id: 'chocolates', label: 'Chocolates', color: '#5c280a', emoji: '🍫' },
-      { id: 'cinnamon', label: 'Cinnamon', color: '#9a3412', emoji: '✨' },
-      { id: 'cream', label: 'Whipped Cream', color: '#fffbeb', emoji: '🍦' }
-    ]
+    id: 'flan', category: 'pinoy', name: 'Leche Flan', subtitle: 'Silky custard & amber caramel',
+    sprite: './assets/dish-flan.png', prepStyle: 'layer', isWarm: false, pourColor: '#b45309', toppingZone: 'plate',
+    actionLabel: 'Chill Custard', finishLabel: 'Gentle Jiggle',
+    toppings: [t('caramel', 'Caramel', '#b45309', 'caramel'), t('mango', 'Mango Cubes', '#f59e0b', 'mango'), t('icecream', 'Ice Cream', '#fffbeb', 'icecream'), t('blueberry', 'Blueberry', '#60a5fa', 'blueberry')]
   },
   {
-    id: 'icecream',
-    category: 'drinks',
-    name: 'Ice Cream Parfait',
-    subtitle: 'Chilled scoops & sweet drizzle',
-    sprite: './assets/dish-icecream.png',
-    prepStyle: 'pour',
-    isWarm: false,
-    pourColor: '#f472b6',
-    actionLabel: 'Scoop & Layer',
-    finishLabel: 'Swirl Gently',
-    toppings: [
-      { id: 'brownie', label: 'Brownie Bits', color: '#5c280a', emoji: '🟫' },
-      { id: 'chocolates', label: 'Chocolates', color: '#6b3e26', emoji: '🍫' },
-      { id: 'mango', label: 'Mango', color: '#f59e0b', emoji: '🥭' },
-      { id: 'blueberry', label: 'Blueberry', color: '#60a5fa', emoji: '🫐' }
-    ]
+    id: 'buko', category: 'pinoy', name: 'Buko Pandan Salad', subtitle: 'Creamy pandan, buko & fruit',
+    sprite: './assets/dish-buko.png', prepStyle: 'layer', isWarm: false, pourColor: '#4ade80', toppingZone: 'bowl',
+    actionLabel: 'Layer & Chill', finishLabel: 'Gentle Jiggle',
+    toppings: [t('buko', 'Buko Strips', '#ffffff', 'buko'), t('lychee', 'Lychee', '#fbcfe8', 'lychee'), t('honeydew', 'Honeydew', '#86efac', 'honeydew'), t('cream', 'Sweet Cream', '#fffbeb', 'cream')]
+  },
+  {
+    id: 'halohalo', category: 'pinoy', name: 'Halo-Halo', subtitle: 'Shaved ice, ube, flan & sago',
+    sprite: './assets/dish-halohalo.png', prepStyle: 'layer', isWarm: false, pourColor: '#e9d5ff', toppingZone: 'cup',
+    actionLabel: 'Layer Ice', finishLabel: 'Mix Gently',
+    toppings: [t('ube', 'Ube Scoop', '#a855f7', 'ube'), t('sago', 'Sago Pearls', '#ffffff', 'sago'), t('mango', 'Mango', '#fbbf24', 'mango'), t('icecream', 'Leche Ice Cream', '#fde047', 'icecream')]
+  },
+  {
+    id: 'maja', category: 'pinoy', name: 'Maja Blanca', subtitle: 'Creamy coconut pudding & corn',
+    sprite: './assets/dish-maja.png', prepStyle: 'layer', isWarm: false, pourColor: '#fffbeb', toppingZone: 'plate',
+    actionLabel: 'Chill Pudding', finishLabel: 'Gentle Jiggle',
+    toppings: [t('cheese', 'Grated Cheese', '#fde047', 'cheese'), t('buko', 'Toasted Coconut', '#ffffff', 'buko'), t('cream', 'Sweet Cream', '#fffbeb', 'cream'), t('mango', 'Mango', '#f59e0b', 'mango')]
+  },
+  {
+    id: 'ube', category: 'pinoy', name: 'Ube Halaya Bowl', subtitle: 'Velvety purple yam dessert',
+    sprite: './assets/dish-ube.png', prepStyle: 'layer', isWarm: false, pourColor: '#a855f7', toppingZone: 'bowl',
+    actionLabel: 'Whip Ube', finishLabel: 'Swirl Smooth',
+    toppings: [t('cheese', 'Cheese', '#fde047', 'cheese'), t('buko', 'Macapuno', '#ffffff', 'buko'), t('icecream', 'Ice Cream', '#fffbeb', 'icecream'), t('butter', 'Butter', '#fef08a', 'butter')]
+  },
+  {
+    id: 'turon', category: 'pinoy', name: 'Caramel Turon', subtitle: 'Crispy caramelized banana rolls',
+    sprite: './assets/dish-turon.png', prepStyle: 'warm', isWarm: true, pourColor: '#d97706', toppingZone: 'plate',
+    actionLabel: 'Caramelize', finishLabel: 'Plate Crispy',
+    toppings: [t('caramel', 'Extra Caramel', '#b45309', 'caramel'), t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('chocolates', 'Choco Drizzle', '#6b3e26', 'chocolates'), t('banana', 'Banana', '#fef08a', 'banana')]
+  },
+  {
+    id: 'taho', category: 'pinoy', name: 'Warm Taho', subtitle: 'Silken tofu, arnibal & sago',
+    sprite: './assets/dish-taho.png', prepStyle: 'pour', isWarm: true, pourColor: '#78350f', toppingZone: 'cup',
+    actionLabel: 'Pour Arnibal', finishLabel: 'Swirl Warm',
+    toppings: [t('sago', 'Extra Sago', '#ffffff', 'sago'), t('caramel', 'Arnibal Syrup', '#78350f', 'caramel'), t('boba', 'Brown Pearls', '#292524', 'boba'), t('honey', 'Honey', '#f59e0b', 'honey')]
+  },
+  {
+    id: 'cassava', category: 'pinoy', name: 'Cassava Cake', subtitle: 'Chewy baked custard topping',
+    sprite: './assets/dish-cassava.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'plate',
+    actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
+    toppings: [t('cheese', 'Cheese', '#fde047', 'cheese'), t('buko', 'Coconut', '#ffffff', 'buko'), t('cream', 'Custard Glaze', '#fffbeb', 'cream'), t('caramel', 'Caramel', '#d97706', 'caramel')]
+  },
+  {
+    id: 'bibingka', category: 'pinoy', name: 'Warm Bibingka', subtitle: 'Soft rice cake on banana leaf',
+    sprite: './assets/dish-bibingka.png', prepStyle: 'warm', isWarm: true, pourColor: '#fbbf24', toppingZone: 'plate',
+    actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
+    toppings: [t('butter', 'Butter', '#fde047', 'butter'), t('cheese', 'Cheese', '#facc15', 'cheese'), t('buko', 'Grated Coconut', '#ffffff', 'buko'), t('honey', 'Muscovado', '#b45309', 'honey')]
   },
 
-  // FRESH FRUIT BOWL
+  // CAFE DESSERTS (9)
   {
-    id: 'fruitbowl',
-    category: 'fruit',
-    name: 'Comfort Fruit Bowl',
-    subtitle: 'Pick any of your 7 favorites',
-    sprite: './assets/dish-fruitbowl.png',
-    prepStyle: 'toss',
-    isWarm: false,
-    pourColor: '#fde68a',
-    actionLabel: 'Toss & Drizzle',
-    finishLabel: 'Toss Bowl',
+    id: 'tiramisu', category: 'desserts', name: 'Coffee Jelly Tiramisu', subtitle: 'Espresso jelly & cocoa cream',
+    sprite: './assets/dish-tiramisu.png', prepStyle: 'layer', isWarm: false, pourColor: '#78350f', toppingZone: 'cup',
+    actionLabel: 'Layer & Chill', finishLabel: 'Gentle Jiggle',
+    toppings: [t('cocoa', 'Cocoa Dust', '#5c280a', 'cocoa'), t('jelly', 'Coffee Jelly', '#292524', 'jelly'), t('cream', 'Mascarpone', '#fffbeb', 'cream'), t('cookies', 'Cookie Bits', '#d97706', 'cookies')]
+  },
+  {
+    id: 'icecream', category: 'desserts', name: 'Ice Cream Parfait', subtitle: 'Triple scoop & wafer cookie',
+    sprite: './assets/dish-icecream.png', prepStyle: 'pour', isWarm: false, pourColor: '#f472b6', toppingZone: 'cup',
+    actionLabel: 'Scoop & Layer', finishLabel: 'Swirl Gently',
+    toppings: [t('wafer', 'Wafer Stick', '#f59e0b', 'wafer'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('mango', 'Mango', '#f59e0b', 'mango'), t('blueberry', 'Blueberry', '#3b82f6', 'blueberry')]
+  },
+  {
+    id: 'lavacake', category: 'desserts', name: 'Choco Lava Cake', subtitle: 'Warm molten chocolate center',
+    sprite: './assets/dish-lavacake.png', prepStyle: 'warm', isWarm: true, pourColor: '#5c280a', toppingZone: 'plate',
+    actionLabel: 'Melt Center', finishLabel: 'Plate Warm',
+    toppings: [t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('chocolates', 'Choco Chunks', '#6b3e26', 'chocolates'), t('cocoa', 'Cocoa Dust', '#5c280a', 'cocoa'), t('caramel', 'Caramel', '#d97706', 'caramel')]
+  },
+  {
+    id: 'cheesecake', category: 'desserts', name: 'Blueberry Cheesecake', subtitle: 'Creamy slice & berry compote',
+    sprite: './assets/dish-cheesecake.png', prepStyle: 'layer', isWarm: false, pourColor: '#3b82f6', toppingZone: 'plate',
+    actionLabel: 'Chill Slice', finishLabel: 'Plate Cool',
+    toppings: [t('blueberry', 'Blueberries', '#3b82f6', 'blueberry'), t('graham', 'Graham Crust', '#d97706', 'graham'), t('cream', 'Whipped Cream', '#fffbeb', 'cream'), t('chocolates', 'White Choco', '#fef3c7', 'chocolates')]
+  },
+  {
+    id: 'crepe', category: 'desserts', name: 'Matcha Crepe Cake', subtitle: 'Delicate matcha & cream layers',
+    sprite: './assets/dish-crepe.png', prepStyle: 'layer', isWarm: false, pourColor: '#84cc16', toppingZone: 'plate',
+    actionLabel: 'Layer Crepes', finishLabel: 'Plate Soft',
+    toppings: [t('dust', 'Matcha Dust', '#4d7c0f', 'dust'), t('cream', 'Sweet Cream', '#fffbeb', 'cream'), t('chocolates', 'Chocolates', '#6b3e26', 'chocolates'), t('mango', 'Mango', '#fbbf24', 'mango')]
+  },
+  {
+    id: 'mousse', category: 'desserts', name: 'Choco Mousse Cup', subtitle: 'Silky dark chocolate cloud',
+    sprite: './assets/dish-mousse.png', prepStyle: 'layer', isWarm: false, pourColor: '#5c280a', toppingZone: 'cup',
+    actionLabel: 'Whip Mousse', finishLabel: 'Gentle Jiggle',
+    toppings: [t('cream', 'Whipped Cream', '#fffbeb', 'cream'), t('chocolates', 'Choco Shavings', '#6b3e26', 'chocolates'), t('cookies', 'Cookie Crumbs', '#d97706', 'cookies'), t('blueberry', 'Blueberry', '#3b82f6', 'blueberry')]
+  },
+  {
+    id: 'bananasplit', category: 'desserts', name: 'Banana Split', subtitle: 'Sweet banana & 3 ice cream scoops',
+    sprite: './assets/dish-bananasplit.png', prepStyle: 'layer', isWarm: false, pourColor: '#fbcfe8', toppingZone: 'plate',
+    actionLabel: 'Scoop Trio', finishLabel: 'Plate Cool',
+    toppings: [t('banana', 'Banana', '#fef08a', 'banana'), t('chocolates', 'Fudge Drizzle', '#5c280a', 'chocolates'), t('wafer', 'Wafer', '#f59e0b', 'wafer'), t('cream', 'Whipped Cream', '#fffbeb', 'cream')]
+  },
+  {
+    id: 'fondue', category: 'desserts', name: 'Chocolate Fondue', subtitle: 'Warm melted choco & fresh fruit',
+    sprite: './assets/dish-fondue.png', prepStyle: 'warm', isWarm: true, pourColor: '#5c280a', toppingZone: 'plate',
+    actionLabel: 'Melt Choco', finishLabel: 'Swirl Warm',
+    toppings: [t('marshmallows', 'Marshmallows', '#ffffff', 'marshmallows'), t('banana', 'Banana', '#fef08a', 'banana'), t('apple', 'Apple Slices', '#ef4444', 'apple'), t('cookies', 'Cookies', '#d97706', 'cookies')]
+  },
+  {
+    id: 'matchasundae', category: 'desserts', name: 'Matcha Boba Sundae', subtitle: 'Matcha soft serve & warm boba',
+    sprite: './assets/dish-matchasundae.png', prepStyle: 'pour', isWarm: false, pourColor: '#65a30d', toppingZone: 'cup',
+    actionLabel: 'Swirl Soft Serve', finishLabel: 'Plate Cool',
+    toppings: [t('boba', 'Warm Boba', '#292524', 'boba'), t('dust', 'Matcha Dust', '#4d7c0f', 'dust'), t('wafer', 'Wafer', '#f59e0b', 'wafer'), t('honey', 'Honey', '#fbbf24', 'honey')]
+  },
+
+  // DRINKS (8)
+  {
+    id: 'matcha', category: 'drinks', name: 'Matcha Latte', subtitle: 'Earthy matcha & creamy milk',
+    sprite: './assets/dish-matcha.png', prepStyle: 'pour', isWarm: true, pourColor: '#65a30d', toppingZone: 'cup',
+    actionLabel: 'Pour Matcha', finishLabel: 'Swirl Gently',
+    toppings: [t('foam', 'Oat Foam', '#fffbeb', 'foam'), t('dust', 'Matcha Dust', '#4d7c0f', 'dust'), t('honey', 'Honey', '#f59e0b', 'honey'), t('icecream', 'Ice Cream', '#fef3c7', 'icecream')]
+  },
+  {
+    id: 'chocolate', category: 'drinks', name: 'Hot Chocolate', subtitle: 'Rich melted chocolate comfort',
+    sprite: './assets/dish-chocolate.png', prepStyle: 'pour', isWarm: true, pourColor: '#78350f', toppingZone: 'cup',
+    actionLabel: 'Pour Cocoa', finishLabel: 'Swirl Gently',
+    toppings: [t('marshmallows', 'Marshmallows', '#ffffff', 'marshmallows'), t('chocolates', 'Chocolates', '#5c280a', 'chocolates'), t('cinnamon', 'Cinnamon', '#9a3412', 'cinnamon'), t('cream', 'Whipped Cream', '#fffbeb', 'cream')]
+  },
+  {
+    id: 'icedmatcha', category: 'drinks', name: 'Iced Matcha Oat', subtitle: 'Crisp layered cold matcha',
+    sprite: './assets/dish-icedmatcha.png', prepStyle: 'pour', isWarm: false, pourColor: '#84cc16', toppingZone: 'cup',
+    actionLabel: 'Pour Iced', finishLabel: 'Swirl Cold',
+    toppings: [t('foam', 'Oat Foam', '#fffbeb', 'foam'), t('boba', 'Boba Pearls', '#292524', 'boba'), t('honey', 'Honey', '#f59e0b', 'honey'), t('jelly', 'Coffee Jelly', '#451a03', 'jelly')]
+  },
+  {
+    id: 'boba', category: 'drinks', name: 'Brown Sugar Boba', subtitle: 'Chewy pearls & caramelized milk',
+    sprite: './assets/dish-boba.png', prepStyle: 'pour', isWarm: false, pourColor: '#b45309', toppingZone: 'cup',
+    actionLabel: 'Pour Milk Tea', finishLabel: 'Swirl Pearls',
+    toppings: [t('boba', 'Extra Boba', '#292524', 'boba'), t('foam', 'Cheese Foam', '#fffbeb', 'foam'), t('caramel', 'Brown Sugar', '#78350f', 'caramel'), t('cookies', 'Oreo Crumbs', '#44403c', 'cookies')]
+  },
+  {
+    id: 'mangoshake', category: 'drinks', name: 'Mango Graham Shake', subtitle: 'Blended ripe mango & cream',
+    sprite: './assets/dish-mangoshake.png', prepStyle: 'pour', isWarm: false, pourColor: '#fbbf24', toppingZone: 'cup',
+    actionLabel: 'Blend Shake', finishLabel: 'Swirl Smooth',
+    toppings: [t('mango', 'Mango Cubes', '#f59e0b', 'mango'), t('graham', 'Graham Crumbs', '#d97706', 'graham'), t('cream', 'Whipped Cream', '#fffbeb', 'cream'), t('sago', 'Sago Pearls', '#ffffff', 'sago')]
+  },
+  {
+    id: 'lycheetea', category: 'drinks', name: 'Lychee Iced Tea', subtitle: 'Refreshing floral lychee cooler',
+    sprite: './assets/dish-lycheetea.png', prepStyle: 'pour', isWarm: false, pourColor: '#fbcfe8', toppingZone: 'cup',
+    actionLabel: 'Pour Cooler', finishLabel: 'Swirl Cold',
+    toppings: [t('lychee', 'Extra Lychee', '#fff1f2', 'lychee'), t('honey', 'Honey', '#fbbf24', 'honey'), t('orange', 'Orange Slice', '#fb923c', 'orange'), t('jelly', 'Nata Jelly', '#fffaf2', 'jelly')]
+  },
+  {
+    id: 'milkshake', category: 'drinks', name: 'Choco Milkshake', subtitle: 'Thick chocolate ice cream blend',
+    sprite: './assets/dish-milkshake.png', prepStyle: 'pour', isWarm: false, pourColor: '#78350f', toppingZone: 'cup',
+    actionLabel: 'Blend Choco', finishLabel: 'Swirl Thick',
+    toppings: [t('chocolates', 'Chocolates', '#5c280a', 'chocolates'), t('brownie', 'Brownie Chunks', '#451a03', 'brownie'), t('cream', 'Whipped Cream', '#fffbeb', 'cream'), t('wafer', 'Wafer Stick', '#f59e0b', 'wafer')]
+  },
+  {
+    id: 'macchiato', category: 'drinks', name: 'Caramel Macchiato', subtitle: 'Silky milk, espresso & caramel',
+    sprite: './assets/dish-macchiato.png', prepStyle: 'pour', isWarm: true, pourColor: '#b45309', toppingZone: 'cup',
+    actionLabel: 'Pour Espresso', finishLabel: 'Swirl Warm',
+    toppings: [t('caramel', 'Caramel Drizzle', '#d97706', 'caramel'), t('foam', 'Milk Foam', '#fffbeb', 'foam'), t('cinnamon', 'Cinnamon', '#9a3412', 'cinnamon'), t('chocolates', 'Choco Bits', '#6b3e26', 'chocolates')]
+  },
+
+  // FRUITS (3)
+  {
+    id: 'fruitbowl', category: 'fruit', name: 'Comfort Fruit Bowl', subtitle: 'Pick any of your 7 favorites',
+    sprite: './assets/dish-fruitbowl.png', prepStyle: 'toss', isWarm: false, pourColor: '#fde68a', toppingZone: 'bowl',
+    actionLabel: 'Toss & Drizzle', finishLabel: 'Toss Bowl',
     toppings: [
-      { id: 'mango', label: 'Mango', color: '#f59e0b', emoji: '🥭' },
-      { id: 'lychee', label: 'Lychee', color: '#fbcfe8', emoji: '🍒' },
-      { id: 'blueberry', label: 'Blueberry', color: '#3b82f6', emoji: '🫐' },
-      { id: 'banana', label: 'Banana', color: '#fde047', emoji: '🍌' },
-      { id: 'orange', label: 'Orange', color: '#fb923c', emoji: '🍊' },
-      { id: 'honeydew', label: 'Honeydew', color: '#86efac', emoji: '🍈' },
-      { id: 'apple', label: 'Apple', color: '#ef4444', emoji: '🍎' }
+      t('mango', 'Mango', '#f59e0b', 'mango'),
+      t('lychee', 'Lychee', '#fbcfe8', 'lychee'),
+      t('blueberry', 'Blueberry', '#3b82f6', 'blueberry'),
+      t('banana', 'Banana', '#fde047', 'banana'),
+      t('orange', 'Orange', '#fb923c', 'orange'),
+      t('honeydew', 'Honeydew', '#86efac', 'honeydew'),
+      t('apple', 'Apple', '#ef4444', 'apple')
     ]
+  },
+  {
+    id: 'honeydewsago', category: 'fruit', name: 'Honeydew Sago', subtitle: 'Chilled melon balls & creamy sago',
+    sprite: './assets/dish-honeydewsago.png', prepStyle: 'layer', isWarm: false, pourColor: '#86efac', toppingZone: 'bowl',
+    actionLabel: 'Chill Melon', finishLabel: 'Stir Gently',
+    toppings: [t('honeydew', 'Extra Honeydew', '#4ade80', 'honeydew'), t('sago', 'Extra Sago', '#ffffff', 'sago'), t('lychee', 'Lychee', '#fbcfe8', 'lychee'), t('cream', 'Sweet Cream', '#fffbeb', 'cream')]
+  },
+  {
+    id: 'applepie', category: 'fruit', name: 'Warm Apple Pie', subtitle: 'Spiced cinnamon apples & crust',
+    sprite: './assets/dish-applepie.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
+    actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
+    toppings: [t('apple', 'Baked Apples', '#ef4444', 'apple'), t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('cinnamon', 'Cinnamon', '#9a3412', 'cinnamon'), t('caramel', 'Caramel', '#d97706', 'caramel')]
   }
 ];
