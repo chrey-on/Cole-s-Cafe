@@ -139,6 +139,10 @@ export const App: React.FC = () => {
   }, [stars, orderCount, activeDogId, activeHatId, activeMood, keepsakes]);
 
   useEffect(() => {
+    soundEngine.tryAutoStart();
+  }, []);
+
+  useEffect(() => {
     soundEngine.setAmbience(ambience);
   }, [ambience]);
 

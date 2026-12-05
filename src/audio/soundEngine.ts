@@ -68,6 +68,7 @@ class CozySoundEngine {
   private lastWarmAt = 0;
   private ambience: AmbienceId = 'morning';
   private prefs: AudioPrefs = this.loadPrefs();
+  private globalUnlockBound: (() => void) | null = null;
 
   constructor() {
     if (typeof document !== 'undefined') {
@@ -197,6 +198,18 @@ class CozySoundEngine {
         }
 
         this.applyGains();
+
+        this.ctx.onstatechange = () => {
+          if (!this.ctx) return;
+          if (this.ctx.state === 'running') {
+            this.removeGlobalUnlockListeners();
+            if (this.prefs.bgmEnabled && this.schedulerTimer === null) {
+              this.nextNoteTime = this.ctx.currentTime + 0.01;
+              this.startScheduler();
+            }
+            this.ensureRainBed();
+          }
+        };
       }
       return this.ctx;
     } catch {
@@ -224,6 +237,52 @@ class CozySoundEngine {
     } catch {}
   }
 
+  private removeGlobalUnlockListeners(): void {
+    if (!this.globalUnlockBound || typeof window === 'undefined') return;
+    const events = ['pointerdown', 'touchstart', 'mousedown', 'keydown'];
+    events.forEach((ev) => window.removeEventListener(ev, this.globalUnlockBound!, true));
+    this.globalUnlockBound = null;
+  }
+
+  private installGlobalUnlockListeners(): void {
+    if (this.globalUnlockBound || typeof window === 'undefined') return;
+    this.globalUnlockBound = () => {
+      this.unlock();
+    };
+    const events = ['pointerdown', 'touchstart', 'mousedown', 'keydown'];
+    events.forEach((ev) =>
+      window.addEventListener(ev, this.globalUnlockBound!, { capture: true, passive: true })
+    );
+  }
+
+  public tryAutoStart(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    this.playSilentHardwareUnlock(ctx);
+
+    const startNow = () => {
+      this.removeGlobalUnlockListeners();
+      if (this.prefs.bgmEnabled && this.schedulerTimer === null) {
+        this.nextNoteTime = ctx.currentTime + 0.01;
+        this.startScheduler();
+      }
+      this.ensureRainBed();
+    };
+
+    if (ctx.state === 'running') {
+      startNow();
+      return;
+    }
+
+    this.installGlobalUnlockListeners();
+    ctx.resume().then(() => {
+      if (ctx.state === 'running') {
+        startNow();
+      }
+    }).catch(() => {});
+  }
+
   public unlock(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -231,14 +290,17 @@ class CozySoundEngine {
     this.playSilentHardwareUnlock(ctx);
 
     const startAfterResume = () => {
+      if (ctx.state === 'running') {
+        this.removeGlobalUnlockListeners();
+      }
       if (this.prefs.bgmEnabled && this.schedulerTimer === null) {
-        this.nextNoteTime = ctx.currentTime + 0.03;
+        this.nextNoteTime = ctx.currentTime + 0.01;
         this.startScheduler();
       }
       this.ensureRainBed();
     };
 
-    if (ctx.state === 'suspended') {
+    if (ctx.state !== 'running') {
       ctx.resume().then(startAfterResume).catch(() => {});
     } else {
       startAfterResume();
@@ -265,15 +327,15 @@ class CozySoundEngine {
     this.applyGains();
 
     if (this.prefs.bgmEnabled && ctx && this.schedulerTimer === null) {
-      if (ctx.state === 'suspended') {
+      if (ctx.state !== 'running') {
         ctx.resume().then(() => {
           if (this.prefs.bgmEnabled) {
-            this.nextNoteTime = ctx.currentTime + 0.03;
+            this.nextNoteTime = ctx.currentTime + 0.01;
             this.startScheduler();
           }
         }).catch(() => {});
       } else {
-        this.nextNoteTime = ctx.currentTime + 0.03;
+        this.nextNoteTime = ctx.currentTime + 0.01;
         this.startScheduler();
       }
     } else if (!this.prefs.bgmEnabled) {
@@ -498,7 +560,7 @@ class CozySoundEngine {
       }
     };
 
-    if (ctx.state === 'suspended') {
+    if (ctx.state !== 'running') {
       ctx.resume().then(dispatch).catch(() => {});
     } else {
       dispatch();

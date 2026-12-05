@@ -52,7 +52,8 @@ async function run() {
 
     browser = await chromium.launch({
       channel: 'msedge',
-      headless: true
+      headless: true,
+      args: ['--autoplay-policy=no-user-gesture-required']
     });
 
     const context = await browser.newContext({
@@ -93,6 +94,17 @@ async function run() {
         .map((i) => i.getAttribute('src'));
     });
     assert(introBrokenImgs.length === 0, `Broken images in welcome intro: ${introBrokenImgs.join(', ')}`);
+
+    // Verify ZERO-CLICK automatic BGM start right on page load!
+    const zeroClickAudio = await page.evaluate(() => window.__COLES_CAFE_DIAG__().audio);
+    assert(
+      zeroClickAudio.initialized &&
+        zeroClickAudio.state === 'running' &&
+        zeroClickAudio.bgmRunning &&
+        zeroClickAudio.scheduledBeats >= 1,
+      `BGM did not auto-start without clicking: ${JSON.stringify(zeroClickAudio)}`
+    );
+
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '16-welcome-intro.png') });
 
     // Pick mood on intro & click Open Cole's Cafe -> verify instant audio unlock & phone-audible gains
