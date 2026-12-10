@@ -3,3 +3,5 @@ dist/
 raw_assets/
 *.log
 .DS_Store
+cafe recordings.zip
+tsconfig.tsbuildinfo

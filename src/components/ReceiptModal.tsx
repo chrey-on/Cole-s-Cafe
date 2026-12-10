@@ -11,7 +11,10 @@ interface ReceiptModalProps {
   note: string;
   orderNumber: number;
   isGolden: boolean;
+  cravingMatched: boolean;
+  starsEarned: number;
   unlockedHatName: string | null;
+  unlockedDecorName: string | null;
   onNewNote: () => void;
   onNewTreat: () => void;
   onSaveSound: () => void;
@@ -24,7 +27,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   note,
   orderNumber,
   isGolden,
+  cravingMatched,
+  starsEarned,
   unlockedHatName,
+  unlockedDecorName,
   onNewNote,
   onNewTreat,
   onSaveSound
@@ -61,7 +67,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       className="absolute inset-0 z-40 bg-[#4a3222]/35 backdrop-blur-[1px] p-3 flex items-center justify-center"
     >
       <div
-        className={`animate-slide-up w-full h-full max-h-[470px] rounded-2xl border-[3px] p-3.5 flex flex-col justify-between shadow-xl ${
+        className={`animate-slide-up w-full h-full max-h-[500px] rounded-2xl border-[3px] p-3.5 flex flex-col justify-between shadow-xl ${
           isGolden ? 'border-[#d97706] bg-[#fffbeb]' : 'border-[#5c3d2e] bg-[#fffaf2]'
         }`}
       >
@@ -77,8 +83,13 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                 {isGolden ? '★ GOLDEN TICKET ★' : `Comfort Receipt #${String(orderNumber).padStart(2, '0')}`}
               </div>
             </div>
-            <span className="font-display px-2 py-0.5 rounded-full bg-[#fde68a] border-2 border-[#5c3d2e] text-[12px] font-bold text-[#4a3222]">
-              +1 ★
+            <span
+              data-testid="receipt-stars-earned"
+              className={`font-display px-2 py-0.5 rounded-full border-2 border-[#5c3d2e] text-[12px] font-bold text-[#4a3222] ${
+                cravingMatched ? 'bg-[#fecdd3]' : 'bg-[#fde68a]'
+              }`}
+            >
+              +{starsEarned} ★{cravingMatched ? ' Craving!' : ''}
             </span>
           </div>
 
@@ -101,6 +112,16 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>Unlocked Hat: {unlockedHatName}!</span>
+            </div>
+          )}
+
+          {unlockedDecorName && (
+            <div
+              data-testid="decor-unlock-banner"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#fef3c7] border-2 border-[#5c3d2e] text-[12px] font-bold text-[#92400e]"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Unlocked Decor: {unlockedDecorName}!</span>
             </div>
           )}
 

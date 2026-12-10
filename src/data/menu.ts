@@ -1,6 +1,6 @@
 import type { ToppingVisualKind } from '../components/FoodToppingSvg';
 
-export type CategoryId = 'bakery' | 'breads' | 'pinoy' | 'desserts' | 'drinks' | 'fruit';
+export type CategoryId = 'bakery' | 'breads' | 'pinoy' | 'ulam' | 'street' | 'desserts' | 'drinks' | 'fruit';
 export type PrepStyle = 'warm' | 'layer' | 'pour' | 'toss';
 export type ToppingZone = 'plate' | 'cup' | 'bowl';
 
@@ -29,7 +29,9 @@ export interface MenuDish {
 export const CATEGORIES: { id: CategoryId; label: string }[] = [
   { id: 'bakery', label: 'Bakery' },
   { id: 'breads', label: 'Breads' },
-  { id: 'pinoy', label: 'Pinoy' },
+  { id: 'pinoy', label: 'Pinoy Sweets' },
+  { id: 'ulam', label: 'Pinoy Ulam' },
+  { id: 'street', label: 'Street Food' },
   { id: 'desserts', label: 'Desserts' },
   { id: 'drinks', label: 'Drinks' },
   { id: 'fruit', label: 'Fruits' }
@@ -319,5 +321,105 @@ export const DISHES: MenuDish[] = [
     sprite: './assets/dish-applepie.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
     actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
     toppings: [t('apple', 'Baked Apples', '#ef4444', 'apple'), t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('cinnamon', 'Cinnamon', '#9a3412', 'cinnamon'), t('caramel', 'Caramel', '#d97706', 'caramel')]
+  },
+
+  // PINOY ULAM (8)
+  {
+    id: 'adobo', category: 'ulam', name: 'Pork & Chicken Adobo', subtitle: 'Soy-garlic braised comfort bowl',
+    sprite: './assets/dish-adobo.png', prepStyle: 'warm', isWarm: true, pourColor: '#78350f', toppingZone: 'bowl',
+    actionLabel: 'Simmer Glaze', finishLabel: 'Plate Warm',
+    toppings: [t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('egg', 'Boiled Egg', '#fbbf24', 'egg'), t('chilioil', 'Chili Oil', '#dc2626', 'chilioil'), t('chicharon', 'Chicharon', '#fbbf24', 'chicharon')]
+  },
+  {
+    id: 'sinigang', category: 'ulam', name: 'Hot Sinigang Bowl', subtitle: 'Tangy tamarind broth & veggies',
+    sprite: './assets/dish-sinigang.png', prepStyle: 'pour', isWarm: true, pourColor: '#fb923c', toppingZone: 'bowl',
+    actionLabel: 'Ladle Broth', finishLabel: 'Swirl Warm',
+    toppings: [t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('toyomansi', 'Patis & Chili', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chilioil', 'Sili Kick', '#dc2626', 'chilioil')]
+  },
+  {
+    id: 'sisig', category: 'ulam', name: 'Crispy Sizzling Sisig', subtitle: 'Crunchy pork, egg & calamansi',
+    sprite: './assets/dish-sisig.png', prepStyle: 'warm', isWarm: true, pourColor: '#d97706', toppingZone: 'plate',
+    actionLabel: 'Sizzle Crisp', finishLabel: 'Toss Hot',
+    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chicharon', 'Extra Chicharon', '#fbbf24', 'chicharon'), t('chilioil', 'Chili Kick', '#dc2626', 'chilioil')]
+  },
+  {
+    id: 'tapsilog', category: 'ulam', name: 'Beef Tapsilog', subtitle: 'Sweet-savory tapa, sinangag & egg',
+    sprite: './assets/dish-tapsilog.png', prepStyle: 'warm', isWarm: true, pourColor: '#92400e', toppingZone: 'plate',
+    actionLabel: 'Sear Tapa', finishLabel: 'Plate Warm',
+    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('garlicrice', 'Extra Sinangag', '#fffbeb', 'garlicrice'), t('vinegar', 'Spiced Vinegar', '#fef3c7', 'vinegar'), t('chilioil', 'Chili Garlic', '#dc2626', 'chilioil')]
+  },
+  {
+    id: 'pancit', category: 'ulam', name: 'Pancit Canton', subtitle: 'Savory stir-fried noodles & shrimp',
+    sprite: './assets/dish-pancit.png', prepStyle: 'toss', isWarm: true, pourColor: '#fbbf24', toppingZone: 'plate',
+    actionLabel: 'Toss Noodles', finishLabel: 'Plate Warm',
+    toppings: [t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chicharon', 'Crushed Chicharon', '#fbbf24', 'chicharon'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('egg', 'Egg Slices', '#fbbf24', 'egg')]
+  },
+  {
+    id: 'arrozcaldo', category: 'ulam', name: 'Warm Arroz Caldo', subtitle: 'Golden ginger porridge & toasted garlic',
+    sprite: './assets/dish-arrozcaldo.png', prepStyle: 'pour', isWarm: true, pourColor: '#fde047', toppingZone: 'bowl',
+    actionLabel: 'Simmer Warm', finishLabel: 'Swirl Cozy',
+    toppings: [t('egg', 'Boiled Egg', '#fbbf24', 'egg'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chicharon', 'Chicharon Bits', '#fbbf24', 'chicharon'), t('toyomansi', 'Patis Drop', '#451a03', 'toyomansi')]
+  },
+  {
+    id: 'lumpia', category: 'ulam', name: 'Lumpiang Shanghai', subtitle: 'Crispy golden pork rolls & sweet dip',
+    sprite: './assets/dish-lumpia.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
+    actionLabel: 'Crisp Rolls', finishLabel: 'Plate Crispy',
+    toppings: [t('sweetsauce', 'Sweet Chili', '#dc2626', 'sweetsauce'), t('vinegar', 'Spiced Vinegar', '#fef3c7', 'vinegar'), t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
+  },
+  {
+    id: 'karekare', category: 'ulam', name: 'Rich Kare-Kare', subtitle: 'Velvety peanut stew & bagoong',
+    sprite: './assets/dish-karekare.png', prepStyle: 'pour', isWarm: true, pourColor: '#ea580c', toppingZone: 'bowl',
+    actionLabel: 'Simmer Peanut', finishLabel: 'Swirl Rich',
+    toppings: [t('peanut', 'Crushed Peanut', '#b45309', 'peanut'), t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('chicharon', 'Crispy Bits', '#fbbf24', 'chicharon'), t('chilioil', 'Sili Oil', '#dc2626', 'chilioil')]
+  },
+
+  // STREET FOOD (8)
+  {
+    id: 'kwekkwek', category: 'street', name: 'Crispy Kwek-Kwek', subtitle: 'Orange battered quail eggs on stick',
+    sprite: './assets/dish-kwekkwek.png', prepStyle: 'warm', isWarm: true, pourColor: '#f97316', toppingZone: 'cup',
+    actionLabel: 'Fry Crispy', finishLabel: 'Dip & Serve',
+    toppings: [t('vinegar', 'Manong Vinegar', '#fef3c7', 'vinegar'), t('sweetsauce', 'Sweet Sauce', '#92400e', 'sweetsauce'), t('chilioil', 'Spicy Kick', '#dc2626', 'chilioil'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
+  },
+  {
+    id: 'fishball', category: 'street', name: 'Fishball & Kikiam', subtitle: 'Classic tusok-tusok street cup',
+    sprite: './assets/dish-fishball.png', prepStyle: 'warm', isWarm: true, pourColor: '#78350f', toppingZone: 'cup',
+    actionLabel: 'Skewer Warm', finishLabel: 'Dip Sauce',
+    toppings: [t('sweetsauce', 'Sweet Brown', '#92400e', 'sweetsauce'), t('vinegar', 'Spiced Suka', '#fef3c7', 'vinegar'), t('chilioil', 'Spicy Sauce', '#dc2626', 'chilioil'), t('cheesepowder', 'Cheese Dust', '#f97316', 'cheesepowder')]
+  },
+  {
+    id: 'bbq', category: 'street', name: 'Pork BBQ & Isaw', subtitle: 'Smoky caramelized street skewers',
+    sprite: './assets/dish-bbq.png', prepStyle: 'warm', isWarm: true, pourColor: '#9a3412', toppingZone: 'plate',
+    actionLabel: 'Grill & Baste', finishLabel: 'Plate Smoky',
+    toppings: [t('vinegar', 'Suka & Sili', '#fef3c7', 'vinegar'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('garlicrice', 'Java Rice', '#fffbeb', 'garlicrice'), t('chilioil', 'Chili Glaze', '#dc2626', 'chilioil')]
+  },
+  {
+    id: 'siomai', category: 'street', name: 'Steamed Pork Siomai', subtitle: 'Juicy dimsum with chili-garlic & calamansi',
+    sprite: './assets/dish-siomai.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'plate',
+    actionLabel: 'Steam Hot', finishLabel: 'Plate Warm',
+    toppings: [t('chilioil', 'Chili Garlic', '#dc2626', 'chilioil'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('garlicrice', 'Chili Rice', '#fffbeb', 'garlicrice')]
+  },
+  {
+    id: 'dirtyicecream', category: 'street', name: 'Sorbetes Cone', subtitle: 'Classic ube, mango & cheese scoops',
+    sprite: './assets/dish-dirtyicecream.png', prepStyle: 'layer', isWarm: false, pourColor: '#a855f7', toppingZone: 'cup',
+    actionLabel: 'Scoop Trio', finishLabel: 'Swirl Cool',
+    toppings: [t('ube', 'Extra Ube', '#a855f7', 'ube'), t('cheese', 'Cheddar Scoop', '#fde047', 'cheese'), t('mango', 'Mango Scoop', '#f59e0b', 'mango'), t('wafer', 'Wafer Crunch', '#f59e0b', 'wafer')]
+  },
+  {
+    id: 'bananacue', category: 'street', name: 'Caramel Banana Cue', subtitle: 'Sweet caramelized saba on bamboo stick',
+    sprite: './assets/dish-bananacue.png', prepStyle: 'warm', isWarm: true, pourColor: '#b45309', toppingZone: 'plate',
+    actionLabel: 'Caramelize', finishLabel: 'Plate Sweet',
+    toppings: [t('caramel', 'Brown Sugar', '#b45309', 'caramel'), t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('peanut', 'Crushed Peanut', '#b45309', 'peanut'), t('cheese', 'Grated Cheese', '#fde047', 'cheese')]
+  },
+  {
+    id: 'cheesesticks', category: 'street', name: 'Crispy Cheese Sticks', subtitle: 'Crunchy golden wrapper rolls & cheese dust',
+    sprite: './assets/dish-cheesesticks.png', prepStyle: 'warm', isWarm: true, pourColor: '#fbbf24', toppingZone: 'cup',
+    actionLabel: 'Crisp Sticks', finishLabel: 'Shake Dust',
+    toppings: [t('cheesepowder', 'Cheese Powder', '#f97316', 'cheesepowder'), t('sweetsauce', 'Mayo Ketchup', '#ef4444', 'sweetsauce'), t('chilioil', 'Spicy Dip', '#dc2626', 'chilioil'), t('cheese', 'Melted Cheese', '#fde047', 'cheese')]
+  },
+  {
+    id: 'sweetcorn', category: 'street', name: 'Buttered Sweet Corn', subtitle: 'Warm golden kernels, butter & cheese',
+    sprite: './assets/dish-sweetcorn.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'cup',
+    actionLabel: 'Steam & Butter', finishLabel: 'Toss Warm',
+    toppings: [t('butter', 'Melted Butter', '#fde047', 'butter'), t('cheesepowder', 'Cheese Powder', '#f97316', 'cheesepowder'), t('cheese', 'Grated Cheese', '#facc15', 'cheese'), t('cream', 'Sweet Milk', '#fffbeb', 'cream')]
   }
 ];

@@ -4,7 +4,17 @@ import type { PrepStyle } from '../data/menu';
 
 export interface VfxBurstEvent {
   id: number;
-  type: 'topping' | 'pet' | 'swirl' | 'serve' | 'golden' | 'worryPop';
+  type:
+    | 'topping'
+    | 'pet'
+    | 'swirl'
+    | 'serve'
+    | 'golden'
+    | 'worryPop'
+    | 'ianKiss'
+    | 'ianSparkle'
+    | 'ianNotes'
+    | 'ianGlow';
   color?: string;
   x?: number;
   y?: number;
@@ -12,6 +22,8 @@ export interface VfxBurstEvent {
 
 interface CafeVfxCanvasProps {
   ambience: AmbienceId;
+  showRain: boolean;
+  fireplaceEnabled: boolean;
   isHolding: boolean;
   isWarmDish: boolean;
   prepStyle: PrepStyle;
@@ -30,7 +42,7 @@ interface Particle {
   life: number;
   maxLife: number;
   color: string;
-  kind: 'mote' | 'rain' | 'steam' | 'frost' | 'drop' | 'sparkle' | 'heart' | 'confetti' | 'starArc';
+  kind: 'mote' | 'rain' | 'steam' | 'frost' | 'drop' | 'sparkle' | 'heart' | 'confetti' | 'starArc' | 'note';
   rot: number;
   vRot: number;
 }
@@ -41,6 +53,8 @@ const HEIGHT = 306;
 
 export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
   ambience,
+  showRain,
+  fireplaceEnabled,
   isHolding,
   isWarmDish,
   prepStyle,
@@ -50,10 +64,28 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const stateRef = useRef({ ambience, isHolding, isWarmDish, prepStyle, pourColor, progress });
+  const stateRef = useRef({
+    ambience,
+    showRain,
+    fireplaceEnabled,
+    isHolding,
+    isWarmDish,
+    prepStyle,
+    pourColor,
+    progress
+  });
   const lastBurstIdRef = useRef<number>(0);
 
-  stateRef.current = { ambience, isHolding, isWarmDish, prepStyle, pourColor, progress };
+  stateRef.current = {
+    ambience,
+    showRain,
+    fireplaceEnabled,
+    isHolding,
+    isWarmDish,
+    prepStyle,
+    pourColor,
+    progress
+  };
 
   const pushParticle = (p: Particle) => {
     const pool = particlesRef.current;
@@ -182,6 +214,78 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
         rot: 0,
         vRot: 0.15
       });
+    } else if (burst.type === 'ianKiss') {
+      for (let i = 0; i < 9; i++) {
+        pushParticle({
+          x: 248 + (Math.random() * 44 - 22),
+          y: 170 + (Math.random() * 18 - 9),
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -1.4 - Math.random() * 0.9,
+          size: 8 + Math.random() * 4.5,
+          alpha: 1,
+          life: 0,
+          maxLife: 56 + Math.random() * 14,
+          color: i % 2 === 0 ? '#fb7185' : '#e11d48',
+          kind: 'heart',
+          rot: (Math.random() - 0.5) * 0.4,
+          vRot: 0.02
+        });
+      }
+    } else if (burst.type === 'ianSparkle') {
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.25;
+        const speed = 1.4 + Math.random() * 2.1;
+        pushParticle({
+          x: 254,
+          y: 185,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 4.5 + Math.random() * 3,
+          alpha: 1,
+          life: 0,
+          maxLife: 44 + Math.random() * 14,
+          color: i % 2 === 0 ? '#fbbf24' : '#fde047',
+          kind: 'sparkle',
+          rot: Math.random() * Math.PI,
+          vRot: 0.14
+        });
+      }
+    } else if (burst.type === 'ianNotes') {
+      const noteColors = ['#fb7185', '#f59e0b', '#38bdf8', '#a855f7'];
+      for (let i = 0; i < 7; i++) {
+        pushParticle({
+          x: 236 + Math.random() * 48,
+          y: 178 + (Math.random() * 16 - 8),
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: -1.2 - Math.random() * 0.7,
+          size: 13 + Math.random() * 3,
+          alpha: 1,
+          life: 0,
+          maxLife: 58 + Math.random() * 12,
+          color: noteColors[i % noteColors.length],
+          kind: 'note',
+          rot: (Math.random() - 0.5) * 0.35,
+          vRot: 0.015
+        });
+      }
+    } else if (burst.type === 'ianGlow') {
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12;
+        pushParticle({
+          x: 254 + Math.cos(a) * 26,
+          y: 185 + Math.sin(a) * 22,
+          vx: Math.cos(a) * 0.85,
+          vy: Math.sin(a) * 0.75 - 0.6,
+          size: i % 2 === 0 ? 7 : 4.5,
+          alpha: 1,
+          life: 0,
+          maxLife: 48,
+          color: i % 2 === 0 ? '#fb7185' : '#fde047',
+          kind: i % 2 === 0 ? 'heart' : 'sparkle',
+          rot: 0,
+          vRot: 0.08
+        });
+      }
     }
   }, [burst]);
 
@@ -244,6 +348,8 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
       ctx.clearRect(0, 0, WIDTH, HEIGHT);
       const {
         ambience: amb,
+        showRain: rainActive,
+        fireplaceEnabled: fireActive,
         isHolding: holding,
         isWarmDish: warm,
         prepStyle: pStyle,
@@ -268,7 +374,7 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
       }
 
       // 1. Spawn continuous ambience particles
-      if (amb === 'night') {
+      if (rainActive) {
         if (tick % 3 === 0) {
           pushParticle({
             x: 16 + Math.random() * 116,
@@ -296,6 +402,23 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
           life: 0,
           maxLife: 90,
           color: amb === 'golden' ? '#fde047' : '#ffffff',
+          kind: 'mote',
+          rot: 0,
+          vRot: 0
+        });
+      }
+
+      if (fireActive && tick % 18 === 0) {
+        pushParticle({
+          x: 20 + Math.random() * 280,
+          y: 268 + Math.random() * 28,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: -0.55 - Math.random() * 0.45,
+          size: 2.3 + Math.random() * 1.4,
+          alpha: 0.72,
+          life: 0,
+          maxLife: 62,
+          color: tick % 36 === 0 ? '#fb923c' : '#fde047',
           kind: 'mote',
           rot: 0,
           vRot: 0
@@ -474,6 +597,16 @@ export const CafeVfxCanvas: React.FC<CafeVfxCanvasProps> = ({
           drawStar(p.x, p.y, p.size, p.rot, p.color, alpha);
         } else if (p.kind === 'heart') {
           drawHeart(p.x, p.y, p.size, p.rot, p.color, alpha);
+        } else if (p.kind === 'note') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.font = `bold ${Math.round(p.size)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(Math.round(p.x) % 2 === 0 ? '♪' : '♫', 0, 0);
+          ctx.restore();
         } else if (p.kind === 'confetti') {
           ctx.save();
           ctx.translate(p.x, p.y);

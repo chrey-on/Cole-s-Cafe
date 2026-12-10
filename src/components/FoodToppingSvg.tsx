@@ -29,7 +29,17 @@ export type ToppingVisualKind =
   | 'banana'
   | 'orange'
   | 'honeydew'
-  | 'apple';
+  | 'apple'
+  | 'toyomansi'
+  | 'chilioil'
+  | 'vinegar'
+  | 'sweetsauce'
+  | 'garlicrice'
+  | 'calamansi'
+  | 'cheesepowder'
+  | 'chicharon'
+  | 'egg'
+  | 'peanut';
 
 interface FoodToppingSvgProps {
   kind: ToppingVisualKind;
@@ -230,6 +240,75 @@ export const FoodToppingSvg: React.FC<FoodToppingSvgProps> = ({ kind, className 
         <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
           <path d="M 8 20 Q 5 10 14 8 Q 23 10 20 20 Q 14 23 8 20 Z" fill="#ef4444" stroke={INK} strokeWidth="1.8" />
           <path d="M 10 18 Q 9 11 14 10 Q 19 11 18 18 Q 14 20 10 18 Z" fill="#fef9c3" />
+        </svg>
+      );
+    case 'toyomansi':
+    case 'vinegar':
+    case 'sweetsauce':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <ellipse cx="14" cy="17" rx="9" ry="5.5" fill="#fffaf2" stroke={INK} strokeWidth="1.7" />
+          <ellipse
+            cx="14"
+            cy="16.5"
+            rx="6.5"
+            ry="3.5"
+            fill={kind === 'vinegar' ? '#fef3c7' : kind === 'sweetsauce' ? '#92400e' : '#451a03'}
+          />
+        </svg>
+      );
+    case 'chilioil':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <path
+            d="M 14 5 C 14 5 21 13 21 18 A 7 7 0 1 1 7 18 C 7 13 14 5 14 5 Z"
+            fill="#dc2626"
+            stroke={INK}
+            strokeWidth="1.7"
+          />
+          <circle cx="12" cy="18" r="1.8" fill="#fef08a" />
+        </svg>
+      );
+    case 'garlicrice':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <path d="M 5 19 Q 7 9 14 9 Q 21 9 23 19 Z" fill="#fffbeb" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="11" cy="14" r="1.3" fill="#d97706" />
+          <circle cx="16" cy="13" r="1.3" fill="#b45309" />
+          <circle cx="14" cy="16" r="1.2" fill="#d97706" />
+        </svg>
+      );
+    case 'calamansi':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <circle cx="14" cy="14" r="8.5" fill="#16a34a" stroke={INK} strokeWidth="1.8" />
+          <circle cx="14" cy="14" r="5.5" fill="#bef264" />
+          <line x1="14" y1="8.5" x2="14" y2="19.5" stroke="#4d7c0f" strokeWidth="1.2" />
+          <line x1="8.5" y1="14" x2="19.5" y2="14" stroke="#4d7c0f" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'cheesepowder':
+    case 'peanut':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <circle cx="10" cy="15" r="3.2" fill={kind === 'peanut' ? '#b45309' : '#f97316'} stroke={INK} strokeWidth="1.2" />
+          <circle cx="17" cy="11" r="2.8" fill={kind === 'peanut' ? '#92400e' : '#fb923c'} stroke={INK} strokeWidth="1.2" />
+          <circle cx="18" cy="18" r="3" fill={kind === 'peanut' ? '#d97706' : '#f97316'} stroke={INK} strokeWidth="1.2" />
+        </svg>
+      );
+    case 'chicharon':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <path d="M 6 17 Q 10 9 18 11 Q 23 13 21 19 Q 13 22 6 17 Z" fill="#fbbf24" stroke={INK} strokeWidth="1.8" />
+          <circle cx="12" cy="15" r="1.4" fill="#92400e" />
+          <circle cx="17" cy="15" r="1.4" fill="#92400e" />
+        </svg>
+      );
+    case 'egg':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <ellipse cx="14" cy="15" rx="9" ry="7" fill="#ffffff" stroke={INK} strokeWidth="1.8" />
+          <circle cx="14" cy="14.5" r="4" fill="#fbbf24" stroke="#d97706" strokeWidth="1.2" />
         </svg>
       );
   }

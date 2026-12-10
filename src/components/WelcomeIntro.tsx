@@ -12,24 +12,24 @@ function getGreeting(): { title: string; sub: string } {
   const hr = new Date().getHours();
   if (hr >= 5 && hr < 12) {
     return {
-      title: 'Good morning, mahal — kain ka na!',
-      sub: 'Sunny, Mochi & Bruno saved you a warm spot.'
+      title: 'Good morning, baby — kain ka na!',
+      sub: 'Ian, Nailong & the pups saved you a warm spot.'
     };
   }
   if (hr >= 12 && hr < 18) {
     return {
       title: 'Good afternoon, Cole!',
-      sub: 'Take a sweet little pause whenever you need it.'
+      sub: 'Ian & Nailong are ready whenever you need a pause.'
     };
   }
   if (hr >= 18 && hr < 23) {
     return {
-      title: 'Good evening, mahal — pahinga ka na.',
-      sub: 'Warm treats & gentle notes are waiting inside.'
+      title: 'Good evening, baby — pahinga ka na.',
+      sub: 'Warm treats, street snacks & gentle notes await.'
     };
   }
   return {
-    title: 'Late-night comfort is open, mahal.',
+    title: 'Late-night comfort is open, baby.',
     sub: 'Quiet lights, cozy treats, zero stress.'
   };
 }
@@ -91,14 +91,14 @@ export const WelcomeIntro: React.FC<WelcomeIntroProps> = ({
             />
           </div>
 
-          <div className="flex items-end justify-center gap-2">
+          <div className="flex items-end justify-center gap-1.5">
             {DOG_LIST.map((dog, idx) => (
               <img
                 key={dog.id}
                 src={dog.sprite}
                 alt={dog.name}
-                style={{ animationDelay: `${idx * 0.25}s` }}
-                className="animate-float-idle w-[64px] h-[64px] object-contain drop-shadow-[0_2px_3px_rgba(74,50,34,0.22)]"
+                style={{ animationDelay: `${idx * 0.2}s` }}
+                className="animate-float-idle w-[52px] h-[52px] object-contain drop-shadow-[0_2px_3px_rgba(74,50,34,0.22)]"
               />
             ))}
           </div>

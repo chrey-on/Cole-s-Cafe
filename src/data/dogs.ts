@@ -1,4 +1,4 @@
-export type DogId = 'golden' | 'pom' | 'bully';
+export type DogId = 'ian' | 'nailong' | 'golden' | 'pom' | 'bully';
 
 export interface HatAnchor {
   topPercent: number;
@@ -15,10 +15,42 @@ export interface DogBarista {
   sprite: string;
   accentBg: string;
   hatAnchor: HatAnchor;
+  isVoiceBarista?: boolean;
   lines: string[];
 }
 
 export const DOGS: Record<DogId, DogBarista> = {
+  ian: {
+    id: 'ian',
+    name: 'Ian',
+    breed: 'Your Barista',
+    role: 'Boyfriend Barista',
+    sprite: './assets/barista-ian.png',
+    accentBg: '#ffe4e6',
+    hatAnchor: { topPercent: -4, leftPercent: 50, widthPx: 40, rotateDeg: -2 },
+    isVoiceBarista: true,
+    lines: [
+      'Hi baby, I miss you.',
+      'I love you baby.',
+      'Baby, kain ka na!',
+      'Always cheering for you, baby.'
+    ]
+  },
+  nailong: {
+    id: 'nailong',
+    name: 'Nailong',
+    breed: 'Milk Dragon',
+    role: 'Snack Mascot',
+    sprite: './assets/barista-nailong.png',
+    accentBg: '#fef08a',
+    hatAnchor: { topPercent: 0, leftPercent: 50, widthPx: 38, rotateDeg: 2 },
+    lines: [
+      '*happy dragon wiggle*',
+      'Extra snacks for Cole!',
+      'Boba + street food time!',
+      'Rawr means I love snacks!'
+    ]
+  },
   golden: {
     id: 'golden',
     name: 'Sunny',
@@ -66,4 +98,10 @@ export const DOGS: Record<DogId, DogBarista> = {
   }
 };
 
-export const DOG_LIST: DogBarista[] = [DOGS.golden, DOGS.pom, DOGS.bully];
+export const DOG_LIST: DogBarista[] = [
+  DOGS.ian,
+  DOGS.nailong,
+  DOGS.golden,
+  DOGS.pom,
+  DOGS.bully
+];

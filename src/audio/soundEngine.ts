@@ -12,11 +12,15 @@ export type SfxName =
   | 'shutter'
   | 'doorbell';
 
+export type RainMode = 'auto' | 'on' | 'off';
+
 interface AudioPrefs {
   bgmEnabled: boolean;
   sfxEnabled: boolean;
   bgmVolume: number; // 0..1
   sfxVolume: number; // 0..1
+  rainMode: RainMode;
+  fireplaceEnabled: boolean;
 }
 
 const STORAGE_KEY = 'coles_cafe_audio_prefs_v1';
@@ -25,7 +29,9 @@ const DEFAULT_PREFS: AudioPrefs = {
   bgmEnabled: true,
   sfxEnabled: true,
   bgmVolume: 0.72,
-  sfxVolume: 0.8
+  sfxVolume: 0.8,
+  rainMode: 'auto',
+  fireplaceEnabled: false
 };
 
 // Warm Cafe Lo-Fi chord progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
@@ -58,6 +64,8 @@ class CozySoundEngine {
   private sfxBus: GainNode | null = null;
   private rainBus: GainNode | null = null;
   private rainSource: AudioBufferSourceNode | null = null;
+  private fireBus: GainNode | null = null;
+  private fireSource: AudioBufferSourceNode | null = null;
   private rimBuffer: AudioBuffer | null = null;
 
   private schedulerTimer: number | null = null;
@@ -67,6 +75,7 @@ class CozySoundEngine {
   private lastPourAt = 0;
   private lastWarmAt = 0;
   private ambience: AmbienceId = 'morning';
+  private voiceDucked = false;
   private prefs: AudioPrefs = this.loadPrefs();
   private globalUnlockBound: (() => void) | null = null;
 
@@ -107,7 +116,12 @@ class CozySoundEngine {
         sfxVolume:
           typeof parsed.sfxVolume === 'number'
             ? Math.min(1, Math.max(0, parsed.sfxVolume))
-            : DEFAULT_PREFS.sfxVolume
+            : DEFAULT_PREFS.sfxVolume,
+        rainMode:
+          parsed.rainMode === 'auto' || parsed.rainMode === 'on' || parsed.rainMode === 'off'
+            ? parsed.rainMode
+            : DEFAULT_PREFS.rainMode,
+        fireplaceEnabled: parsed.fireplaceEnabled ?? DEFAULT_PREFS.fireplaceEnabled
       };
     } catch {
       return { ...DEFAULT_PREFS };
@@ -124,11 +138,17 @@ class CozySoundEngine {
     return { ...this.prefs };
   }
 
-  private getEffectiveGains(): { bgm: number; sfx: number; rain: number } {
+  private getEffectiveGains(): { bgm: number; sfx: number; rain: number; fireplace: number } {
+    const bgmDuck = this.voiceDucked ? 0.15 : 1;
+    const ambDuck = this.voiceDucked ? 0.25 : 1;
+    const rainOn =
+      this.prefs.rainMode === 'on' ||
+      (this.prefs.rainMode === 'auto' && this.ambience === 'night' && this.prefs.bgmEnabled);
     return {
-      bgm: this.prefs.bgmEnabled ? this.prefs.bgmVolume * 0.62 : 0,
+      bgm: this.prefs.bgmEnabled ? this.prefs.bgmVolume * 0.62 * bgmDuck : 0,
       sfx: this.prefs.sfxEnabled ? this.prefs.sfxVolume * 0.95 : 0,
-      rain: this.prefs.bgmEnabled && this.ambience === 'night' ? this.prefs.bgmVolume * 0.22 : 0
+      rain: rainOn ? this.prefs.bgmVolume * 0.22 * ambDuck : 0,
+      fireplace: this.prefs.fireplaceEnabled ? Math.max(0.18, this.prefs.bgmVolume) * 0.26 * ambDuck : 0
     };
   }
 
@@ -137,13 +157,19 @@ class CozySoundEngine {
     state: string;
     bgmRunning: boolean;
     scheduledBeats: number;
-    effectiveGains: { bgm: number; sfx: number; rain: number };
+    voiceDucked: boolean;
+    rainMode: RainMode;
+    fireplaceEnabled: boolean;
+    effectiveGains: { bgm: number; sfx: number; rain: number; fireplace: number };
   } {
     return {
       initialized: this.ctx !== null,
       state: this.ctx ? this.ctx.state : 'uninitialized',
       bgmRunning: this.schedulerTimer !== null && this.prefs.bgmEnabled,
       scheduledBeats: this.scheduledBeats,
+      voiceDucked: this.voiceDucked,
+      rainMode: this.prefs.rainMode,
+      fireplaceEnabled: this.prefs.fireplaceEnabled,
       effectiveGains: this.getEffectiveGains()
     };
   }
@@ -181,9 +207,11 @@ class CozySoundEngine {
 
         this.sfxBus = this.ctx.createGain();
         this.rainBus = this.ctx.createGain();
+        this.fireBus = this.ctx.createGain();
 
         this.bgmBus.connect(this.highPass);
         this.rainBus.connect(this.highPass);
+        this.fireBus.connect(this.highPass);
         this.sfxBus.connect(this.highPass);
         this.highPass.connect(this.compressor);
         this.compressor.connect(this.masterGain);
@@ -201,6 +229,7 @@ class CozySoundEngine {
         const { sfx } = this.getEffectiveGains();
         this.bgmBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
         this.rainBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.fireBus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
         this.sfxBus.gain.setValueAtTime(sfx, this.ctx.currentTime);
 
         this.ctx.onstatechange = () => {
@@ -212,6 +241,7 @@ class CozySoundEngine {
               this.startScheduler();
             }
             this.ensureRainBed();
+            this.ensureFireplaceBed();
           }
         };
       }
@@ -222,13 +252,20 @@ class CozySoundEngine {
   }
 
   private applyGains(): void {
-    if (!this.ctx || !this.bgmBus || !this.sfxBus || !this.rainBus) return;
+    if (!this.ctx || !this.bgmBus || !this.sfxBus || !this.rainBus || !this.fireBus) return;
     const now = this.ctx.currentTime;
-    const { bgm, sfx, rain } = this.getEffectiveGains();
+    const { bgm, sfx, rain, fireplace } = this.getEffectiveGains();
 
-    this.bgmBus.gain.setTargetAtTime(bgm, now, 0.04);
+    this.bgmBus.gain.setTargetAtTime(bgm, now, 0.06);
     this.sfxBus.gain.setTargetAtTime(sfx, now, 0.03);
-    this.rainBus.gain.setTargetAtTime(rain, now, 0.2);
+    this.rainBus.gain.setTargetAtTime(rain, now, 0.16);
+    this.fireBus.gain.setTargetAtTime(fireplace, now, 0.16);
+  }
+
+  public setVoiceDucking(active: boolean): void {
+    if (this.voiceDucked === active) return;
+    this.voiceDucked = active;
+    this.applyGains();
   }
 
   private playSilentHardwareUnlock(ctx: AudioContext): void {
@@ -272,6 +309,7 @@ class CozySoundEngine {
         this.startScheduler();
       }
       this.ensureRainBed();
+      this.ensureFireplaceBed();
     };
 
     if (ctx.state === 'running') {
@@ -302,6 +340,7 @@ class CozySoundEngine {
         this.startScheduler();
       }
       this.ensureRainBed();
+      this.ensureFireplaceBed();
     };
 
     if (ctx.state !== 'running') {
@@ -328,6 +367,8 @@ class CozySoundEngine {
     this.prefs = { ...this.prefs, ...patch };
     this.savePrefs();
     const ctx = this.ensureContext();
+    this.ensureRainBed();
+    this.ensureFireplaceBed();
     this.applyGains();
 
     if (this.prefs.bgmEnabled && ctx && this.schedulerTimer === null) {
@@ -379,10 +420,41 @@ class CozySoundEngine {
     } catch {}
   }
 
+  private ensureFireplaceBed(): void {
+    if (!this.ctx || !this.fireBus || this.fireSource) return;
+    try {
+      const sampleRate = this.ctx.sampleRate;
+      const length = sampleRate * 3;
+      const buffer = this.ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      let rumble = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        rumble = (rumble + 0.015 * white) / 1.015;
+        // Occasional warm wooden crackle pops
+        const crackle = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 0.75 : 0;
+        data[i] = rumble * 2.2 + crackle;
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1400, this.ctx.currentTime);
+
+      source.connect(lp);
+      lp.connect(this.fireBus);
+      source.start();
+      this.fireSource = source;
+    } catch {}
+  }
+
   private fadeInBgm(durationSec = 2.4): void {
-    if (!this.ctx || !this.bgmBus || !this.rainBus) return;
+    if (!this.ctx || !this.bgmBus || !this.rainBus || !this.fireBus) return;
     const now = this.ctx.currentTime;
-    const { bgm, rain } = this.getEffectiveGains();
+    const { bgm, rain, fireplace } = this.getEffectiveGains();
 
     this.bgmBus.gain.cancelScheduledValues(now);
     this.bgmBus.gain.setValueAtTime(0.0001, now);
@@ -391,6 +463,10 @@ class CozySoundEngine {
     this.rainBus.gain.cancelScheduledValues(now);
     this.rainBus.gain.setValueAtTime(0.0001, now);
     this.rainBus.gain.linearRampToValueAtTime(Math.max(0.0001, rain), now + Math.max(1.0, durationSec - 0.4));
+
+    this.fireBus.gain.cancelScheduledValues(now);
+    this.fireBus.gain.setValueAtTime(0.0001, now);
+    this.fireBus.gain.linearRampToValueAtTime(Math.max(0.0001, fireplace), now + Math.max(1.0, durationSec - 0.4));
   }
 
   private startScheduler(): void {
@@ -409,10 +485,11 @@ class CozySoundEngine {
       window.clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
     }
-    if (this.ctx && this.bgmBus && this.rainBus) {
+    if (this.ctx && this.bgmBus && this.rainBus && this.fireBus) {
       const now = this.ctx.currentTime;
       this.bgmBus.gain.setTargetAtTime(0.0001, now, 0.08);
       this.rainBus.gain.setTargetAtTime(0.0001, now, 0.08);
+      this.fireBus.gain.setTargetAtTime(0.0001, now, 0.08);
     }
   }
 

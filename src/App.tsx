@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundEngine, type AmbienceId } from './audio/soundEngine';
+import { voicePlayer, type VoicePlaybackState } from './audio/voicePlayer';
+import { BreathingModal } from './components/BreathingModal';
 import { CafeScene, type WorryCloud } from './components/CafeScene';
 import type { VfxBurstEvent } from './components/CafeVfxCanvas';
 import {
@@ -13,6 +15,8 @@ import { GameTray } from './components/GameTray';
 import { ReceiptModal } from './components/ReceiptModal';
 import { TopHud } from './components/TopHud';
 import { WelcomeIntro } from './components/WelcomeIntro';
+import { pickNextCraving, type IanCraving } from './data/cravings';
+import { CAFE_DECOR, type DecorId } from './data/decor';
 import { DOGS, type DogId } from './data/dogs';
 import { HATS, type HatId } from './data/hats';
 import { DISHES, type CategoryId } from './data/menu';
@@ -23,9 +27,11 @@ import {
   WORRY_POP_REASSURANCES,
   type MoodId
 } from './data/notes';
-import type { ColePhoto } from './data/photos';
+import { COLE_PHOTOS, type ColePhoto } from './data/photos';
+import { IAN_ACTIONS, type IanActionId } from './data/voices';
 
 const STATE_KEY = 'coles_cafe_save_v1';
+const CUSTOM_PHOTOS_KEY = 'coles_cafe_custom_photos_v1';
 
 interface SavedProgress {
   stars: number;
@@ -34,6 +40,9 @@ interface SavedProgress {
   hat: HatId;
   mood: MoodId;
   keepsakes: KeepsakeEntry[];
+  cookedDishIds: string[];
+  disabledDecor: DecorId[];
+  seenIanPrompt: boolean;
 }
 
 function getInitialAmbience(): AmbienceId {
@@ -47,19 +56,57 @@ function loadSavedProgress(): SavedProgress {
   try {
     const raw = localStorage.getItem(STATE_KEY);
     if (!raw) {
-      return { stars: 0, orderCount: 0, dog: 'golden', hat: 'chef', mood: 'longday', keepsakes: [] };
+      return {
+        stars: 0,
+        orderCount: 0,
+        dog: 'ian',
+        hat: 'chef',
+        mood: 'longday',
+        keepsakes: [],
+        cookedDishIds: [],
+        disabledDecor: [],
+        seenIanPrompt: true
+      };
     }
     const parsed = JSON.parse(raw) as Partial<SavedProgress>;
+    const validDog = parsed.dog && DOGS[parsed.dog] ? parsed.dog : 'ian';
+    const validDecor = Array.isArray(parsed.disabledDecor)
+      ? parsed.disabledDecor.filter((id): id is DecorId => CAFE_DECOR.some((d) => d.id === id))
+      : [];
     return {
       stars: typeof parsed.stars === 'number' ? parsed.stars : 0,
       orderCount: typeof parsed.orderCount === 'number' ? parsed.orderCount : 0,
-      dog: parsed.dog && DOGS[parsed.dog] ? parsed.dog : 'golden',
+      dog: validDog,
       hat: parsed.hat && HATS.some((h) => h.id === parsed.hat) ? parsed.hat : 'chef',
       mood: parsed.mood && MOOD_NOTES[parsed.mood] ? parsed.mood : 'longday',
-      keepsakes: Array.isArray(parsed.keepsakes) ? parsed.keepsakes : []
+      keepsakes: Array.isArray(parsed.keepsakes) ? parsed.keepsakes : [],
+      cookedDishIds: Array.isArray(parsed.cookedDishIds) ? parsed.cookedDishIds : [],
+      disabledDecor: validDecor,
+      seenIanPrompt: typeof parsed.seenIanPrompt === 'boolean' ? parsed.seenIanPrompt : validDog === 'ian'
     };
   } catch {
-    return { stars: 0, orderCount: 0, dog: 'golden', hat: 'chef', mood: 'longday', keepsakes: [] };
+    return {
+      stars: 0,
+      orderCount: 0,
+      dog: 'ian',
+      hat: 'chef',
+      mood: 'longday',
+      keepsakes: [],
+      cookedDishIds: [],
+      disabledDecor: [],
+      seenIanPrompt: true
+    };
+  }
+}
+
+function loadCustomPhotos(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PHOTOS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, string>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
   }
 }
 
@@ -91,6 +138,10 @@ export const App: React.FC = () => {
   const [activeHatId, setActiveHatId] = useState<HatId>(initial.hat);
   const [activeMood, setActiveMood] = useState<MoodId>(initial.mood);
   const [keepsakes, setKeepsakes] = useState<KeepsakeEntry[]>(initial.keepsakes);
+  const [cookedDishIds, setCookedDishIds] = useState<string[]>(initial.cookedDishIds);
+  const [disabledDecor, setDisabledDecor] = useState<DecorId[]>(initial.disabledDecor);
+  const [seenIanPrompt, setSeenIanPrompt] = useState<boolean>(initial.seenIanPrompt);
+  const [customPhotos, setCustomPhotos] = useState<Record<string, string>>(() => loadCustomPhotos());
 
   const [category, setCategory] = useState<CategoryId>('bakery');
   const [selectedDishId, setSelectedDishId] = useState<string>('cinnamon');
@@ -100,18 +151,27 @@ export const App: React.FC = () => {
   const [finishedStep, setFinishedStep] = useState<boolean>(false);
   const [isHolding, setIsHolding] = useState<boolean>(false);
 
+  const [craving, setCraving] = useState<IanCraving>(() => pickNextCraving());
+  const [cravingMatched, setCravingMatched] = useState<boolean>(false);
+  const [starsEarned, setStarsEarned] = useState<number>(1);
   const [noteIdx, setNoteIdx] = useState<number>(0);
   const [isGolden, setIsGolden] = useState<boolean>(false);
   const [unlockedHatName, setUnlockedHatName] = useState<string | null>(null);
+  const [unlockedDecorName, setUnlockedDecorName] = useState<string | null>(null);
 
   const [petBounceKey, setPetBounceKey] = useState<number>(0);
+  const [ianActionId, setIanActionId] = useState<IanActionId | null>(null);
+  const [ianActionClass, setIanActionClass] = useState<string | null>(null);
+  const [voiceState, setVoiceState] = useState<VoicePlaybackState>(() => voicePlayer.getDiag());
+
   const [jiggleKey, setJiggleKey] = useState<number>(0);
   const [speechText, setSpeechText] = useState<string | null>(null);
   const [vfxBurst, setVfxBurst] = useState<VfxBurstEvent | null>(null);
 
   const [worryClouds, setWorryClouds] = useState<WorryCloud[]>(() => createWorryBatch(0));
   const [worryPopCount, setWorryPopCount] = useState<number>(0);
-  const [zoomedPolaroid, setZoomedPolaroid] = useState<ColePhoto | null>(null);
+  const [zoomedPolaroidId, setZoomedPolaroidId] = useState<string | null>(null);
+  const [showBreathing, setShowBreathing] = useState<boolean>(false);
   const [showIntro, setShowIntro] = useState<boolean>(true);
 
   const [drawer, setDrawer] = useState<'none' | 'dogs' | 'audio' | 'notebook'>('none');
@@ -120,9 +180,31 @@ export const App: React.FC = () => {
   const holdTimerRef = useRef<number | null>(null);
   const speechTimerRef = useRef<number | null>(null);
   const burstIdRef = useRef<number>(0);
+  const lastIanActionRef = useRef<IanActionId | null>(null);
 
   const selectedDish = DISHES.find((d) => d.id === selectedDishId) || DISHES[0];
   const activeDog = DOGS[activeDogId];
+
+  const mergedPhotos: ColePhoto[] = useMemo(
+    () =>
+      COLE_PHOTOS.map((p) => ({
+        ...p,
+        src: customPhotos[p.id] || p.src
+      })),
+    [customPhotos]
+  );
+
+  const zoomedPolaroid = zoomedPolaroidId
+    ? mergedPhotos.find((p) => p.id === zoomedPolaroidId) || null
+    : null;
+
+  const activeDecor = useMemo<DecorId[]>(
+    () =>
+      CAFE_DECOR.filter((d) => stars >= d.reqStars && !disabledDecor.includes(d.id)).map(
+        (d) => d.id
+      ),
+    [stars, disabledDecor]
+  );
 
   useEffect(() => {
     try {
@@ -132,14 +214,38 @@ export const App: React.FC = () => {
         dog: activeDogId,
         hat: activeHatId,
         mood: activeMood,
-        keepsakes
+        keepsakes,
+        cookedDishIds,
+        disabledDecor,
+        seenIanPrompt
       };
       localStorage.setItem(STATE_KEY, JSON.stringify(payload));
     } catch {}
-  }, [stars, orderCount, activeDogId, activeHatId, activeMood, keepsakes]);
+  }, [
+    stars,
+    orderCount,
+    activeDogId,
+    activeHatId,
+    activeMood,
+    keepsakes,
+    cookedDishIds,
+    disabledDecor,
+    seenIanPrompt
+  ]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOM_PHOTOS_KEY, JSON.stringify(customPhotos));
+    } catch {}
+  }, [customPhotos]);
 
   useEffect(() => {
     soundEngine.tryAutoStart();
+    const unsub = voicePlayer.subscribe(setVoiceState);
+    return () => {
+      unsub();
+      voicePlayer.stop();
+    };
   }, []);
 
   useEffect(() => {
@@ -149,12 +255,29 @@ export const App: React.FC = () => {
   useEffect(() => {
     (window as unknown as Record<string, unknown>).__COLES_CAFE_DIAG__ = () => ({
       audio: soundEngine.getState(),
+      voice: voicePlayer.getDiag(),
       prefs: soundEngine.getPrefs(),
       stars,
       orderCount,
-      step
+      step,
+      cookedCount: cookedDishIds.length,
+      totalDishes: DISHES.length,
+      activeDogId,
+      craving,
+      unlockedDecor: activeDecor,
+      ianAction: ianActionId
     });
-  }, [stars, orderCount, step, audioPrefs]);
+  }, [
+    stars,
+    orderCount,
+    step,
+    audioPrefs,
+    cookedDishIds.length,
+    activeDogId,
+    craving,
+    activeDecor,
+    ianActionId
+  ]);
 
   useEffect(() => {
     return () => {
@@ -171,12 +294,12 @@ export const App: React.FC = () => {
     []
   );
 
-  const showDogSpeech = useCallback((line: string) => {
+  const showDogSpeech = useCallback((line: string, durationMs = 2600) => {
     setSpeechText(line);
     if (speechTimerRef.current !== null) clearTimeout(speechTimerRef.current);
     speechTimerRef.current = window.setTimeout(() => {
       setSpeechText(null);
-    }, 2400);
+    }, durationMs);
   }, []);
 
   const stopHold = useCallback(() => {
@@ -217,7 +340,9 @@ export const App: React.FC = () => {
       setWorryClouds(createWorryBatch(worryPopCount));
     }
     setPetBounceKey((k) => k + 1);
-    showDogSpeech('Welcome back, Cole!');
+    showDogSpeech(
+      activeDogId === 'ian' ? 'Tap me for a voice note, baby!' : 'Welcome back, Cole!'
+    );
   };
 
   const handleCycleAmbience = () => {
@@ -228,6 +353,21 @@ export const App: React.FC = () => {
 
   const handlePetDog = () => {
     soundEngine.unlock();
+    if (activeDogId === 'ian') {
+      const clip = voicePlayer.playNextShuffled();
+      const pool = IAN_ACTIONS.filter((a) => a.id !== lastIanActionRef.current);
+      const action = pool[Math.floor(Math.random() * pool.length)] || IAN_ACTIONS[0];
+      lastIanActionRef.current = action.id;
+      setIanActionId(action.id);
+      setIanActionClass(action.cssClass);
+      setPetBounceKey((k) => k + 1);
+      triggerBurst(action.vfxType);
+      showDogSpeech(clip.quote, 5200);
+      return;
+    }
+
+    setIanActionId(null);
+    setIanActionClass(null);
     soundEngine.playSfx('pet');
     setPetBounceKey((k) => k + 1);
     triggerBurst('pet');
@@ -252,6 +392,20 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleAddCustomWorry = (label: string) => {
+    soundEngine.unlock();
+    soundEngine.playSfx('tap');
+    setWorryClouds((prev) => [
+      {
+        id: `custom-${Date.now()}`,
+        label,
+        xPct: 50,
+        yPct: 48
+      },
+      ...prev.slice(0, 2)
+    ]);
+  };
+
   const handleSelectCategory = (cat: CategoryId) => {
     soundEngine.unlock();
     soundEngine.playSfx('tap');
@@ -264,6 +418,24 @@ export const App: React.FC = () => {
     soundEngine.unlock();
     soundEngine.playSfx('tap');
     setSelectedDishId(dishId);
+  };
+
+  const handleSurpriseMe = () => {
+    soundEngine.unlock();
+    soundEngine.playSfx('tap');
+    const pool = DISHES.filter((d) => d.id !== selectedDishId);
+    const pick = pool[Math.floor(Math.random() * pool.length)] || DISHES[0];
+    setCategory(pick.category);
+    setSelectedDishId(pick.id);
+    showDogSpeech(`How about ${pick.name}?`);
+  };
+
+  const handleJumpToCraving = () => {
+    soundEngine.unlock();
+    soundEngine.playSfx('tap');
+    setCategory(craving.category);
+    setSelectedDishId(craving.dishId);
+    showDogSpeech(craving.line);
   };
 
   const handleStartMaking = () => {
@@ -336,30 +508,46 @@ export const App: React.FC = () => {
     soundEngine.unlock();
     stopHold();
 
+    const matched = selectedDish.id === craving.dishId;
+    const earned = matched ? 2 : 1;
     const nextOrder = orderCount + 1;
-    const nextStars = stars + 1;
+    const nextStars = stars + earned;
     const golden = nextOrder === 1 || nextOrder % 5 === 0;
     const nextIdx = (nextOrder - 1) % MOOD_NOTES[activeMood].length;
 
-    const prevUnlocked = HATS.filter((h) => stars >= h.reqStars).length;
-    const nowUnlockedList = HATS.filter((h) => nextStars >= h.reqStars);
-    const newlyUnlocked =
-      nowUnlockedList.length > prevUnlocked ? nowUnlockedList[nowUnlockedList.length - 1].name : null;
+    const prevHatCount = HATS.filter((h) => stars >= h.reqStars).length;
+    const nowHatList = HATS.filter((h) => nextStars >= h.reqStars);
+    const newlyUnlockedHat =
+      nowHatList.length > prevHatCount ? nowHatList[nowHatList.length - 1].name : null;
+
+    const prevDecorCount = CAFE_DECOR.filter((d) => stars >= d.reqStars).length;
+    const nowDecorList = CAFE_DECOR.filter((d) => nextStars >= d.reqStars);
+    const newlyUnlockedDecor =
+      nowDecorList.length > prevDecorCount ? nowDecorList[nowDecorList.length - 1].name : null;
 
     const noteText = getActiveNote(golden, nextOrder, nextIdx, activeMood);
 
     setOrderCount(nextOrder);
     setStars(nextStars);
+    setCravingMatched(matched);
+    setStarsEarned(earned);
     setIsGolden(golden);
     setNoteIdx(nextIdx);
-    setUnlockedHatName(newlyUnlocked);
+    setUnlockedHatName(newlyUnlockedHat);
+    setUnlockedDecorName(newlyUnlockedDecor);
+    setCookedDishIds((prev) => (prev.includes(selectedDish.id) ? prev : [...prev, selectedDish.id]));
+    if (matched) {
+      setCraving(pickNextCraving(selectedDish.id));
+    }
     setStep(3);
 
     addKeepsakeIfNew(noteText, golden);
     soundEngine.playSfx(golden ? 'golden' : 'serve');
     triggerBurst(golden ? 'golden' : 'serve');
     setPetBounceKey((k) => k + 1);
-    showDogSpeech(golden ? 'A Golden Ticket!' : 'Enjoy, Cole!');
+    showDogSpeech(
+      golden ? 'A Golden Ticket!' : matched ? 'Craving satisfied, baby!' : 'Enjoy, Cole!'
+    );
   };
 
   const handleNewNote = () => {
@@ -381,23 +569,32 @@ export const App: React.FC = () => {
     setSelectedToppings([]);
     setFinishedStep(false);
     setUnlockedHatName(null);
+    setUnlockedDecorName(null);
+    setCravingMatched(false);
   };
 
   const currentNote = getActiveNote(isGolden, orderCount, noteIdx, activeMood);
-  const soundMuted = !audioPrefs.bgmEnabled && !audioPrefs.sfxEnabled;
+  const soundMuted = !audioPrefs.bgmEnabled && !audioPrefs.sfxEnabled && !audioPrefs.fireplaceEnabled;
+  const showRain =
+    audioPrefs.rainMode === 'on' || (audioPrefs.rainMode === 'auto' && ambience === 'night');
 
   return (
-    <main className="min-h-full w-full flex items-center justify-center bg-[#f3e5d0] sm:p-4">
-      {/* 320 x 550 Cozy Handheld Frame */}
+    <main className="h-[100dvh] w-full flex items-center justify-center bg-[#f3e5d0] sm:p-4 overflow-hidden">
+      {/* Full-Screen on Mobile; 390x740 Cozy Handheld Frame on Desktop */}
       <div
         data-testid="app-frame"
-        className="w-[320px] h-[550px] bg-[#fdf6ec] sm:rounded-[26px] sm:border-[3px] sm:border-[#5c3d2e] sm:shadow-[0_14px_34px_rgba(74,50,34,0.2)] overflow-hidden flex flex-col relative"
+        className="w-full h-full sm:w-[390px] sm:h-[740px] sm:max-h-[94dvh] bg-[#fdf6ec] sm:rounded-[28px] sm:border-[3px] sm:border-[#5c3d2e] sm:shadow-[0_14px_34px_rgba(74,50,34,0.2)] overflow-hidden flex flex-col relative"
       >
         <TopHud
           stars={stars}
           ambience={ambience}
           soundMuted={soundMuted}
           onCycleAmbience={handleCycleAmbience}
+          onOpenBreathing={() => {
+            soundEngine.unlock();
+            soundEngine.playSfx('tap');
+            setShowBreathing(true);
+          }}
           onOpenDogsDrawer={() => {
             soundEngine.unlock();
             soundEngine.playSfx('tap');
@@ -417,26 +614,46 @@ export const App: React.FC = () => {
 
         <CafeScene
           ambience={ambience}
+          showRain={showRain}
+          fireplaceEnabled={audioPrefs.fireplaceEnabled}
           mood={activeMood}
           dog={activeDog}
           hatId={activeHatId}
+          activeDecor={activeDecor}
           dish={selectedDish}
+          photos={mergedPhotos}
           step={step}
           progress={progress}
           selectedToppings={selectedToppings}
           stars={stars}
           isHolding={isHolding}
           petBounceKey={petBounceKey}
+          ianActionClass={ianActionClass}
+          voicePlaying={voiceState.playingClipId !== null}
           jiggleKey={jiggleKey}
           speechText={speechText}
           vfxBurst={vfxBurst}
           worryClouds={worryClouds}
+          showMeetIanPill={!seenIanPrompt && !showIntro}
+          onMeetIan={() => {
+            soundEngine.unlock();
+            setActiveDogId('ian');
+            setSeenIanPrompt(true);
+            const clip = voicePlayer.playNextShuffled();
+            setIanActionId('blowKiss');
+            setIanActionClass('animate-ian-kiss');
+            setPetBounceKey((k) => k + 1);
+            triggerBurst('ianKiss');
+            showDogSpeech(clip.quote, 5200);
+          }}
+          onDismissMeetIan={() => setSeenIanPrompt(true)}
           onPetDog={handlePetDog}
           onPopWorryCloud={handlePopWorryCloud}
+          onAddCustomWorry={handleAddCustomWorry}
           onOpenPolaroid={(photo) => {
             soundEngine.unlock();
             soundEngine.playSfx('tap');
-            setZoomedPolaroid(photo);
+            setZoomedPolaroidId(photo.id);
           }}
         />
 
@@ -447,8 +664,13 @@ export const App: React.FC = () => {
           progress={progress}
           selectedToppings={selectedToppings}
           finishedStep={finishedStep}
+          cookedDishIds={cookedDishIds}
+          orderCount={orderCount}
+          craving={craving}
           onSelectCategory={handleSelectCategory}
           onSelectDish={handleSelectDish}
+          onSurpriseMe={handleSurpriseMe}
+          onJumpToCraving={handleJumpToCraving}
           onStartMaking={handleStartMaking}
           onStartHold={startHold}
           onStopHold={stopHold}
@@ -466,7 +688,10 @@ export const App: React.FC = () => {
             note={currentNote}
             orderNumber={orderCount}
             isGolden={isGolden}
+            cravingMatched={cravingMatched}
+            starsEarned={starsEarned}
             unlockedHatName={unlockedHatName}
+            unlockedDecorName={unlockedDecorName}
             onNewNote={handleNewNote}
             onNewTreat={handleNewTreat}
             onSaveSound={() => soundEngine.playSfx('shutter')}
@@ -478,15 +703,24 @@ export const App: React.FC = () => {
             activeDog={activeDogId}
             activeHat={activeHatId}
             activeMood={activeMood}
+            disabledDecor={disabledDecor}
             stars={stars}
             onSelectDog={(id) => {
               soundEngine.playSfx('pet');
               setActiveDogId(id);
+              if (id === 'ian') setSeenIanPrompt(true);
+              setIanActionClass(null);
               setPetBounceKey((k) => k + 1);
             }}
             onSelectHat={(id) => {
               soundEngine.playSfx('topping');
               setActiveHatId(id);
+            }}
+            onToggleDecor={(id) => {
+              soundEngine.playSfx('tap');
+              setDisabledDecor((prev) =>
+                prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]
+              );
             }}
             onSelectMood={(id) => {
               soundEngine.playSfx('tap');
@@ -508,6 +742,8 @@ export const App: React.FC = () => {
             sfxEnabled={audioPrefs.sfxEnabled}
             bgmVolume={audioPrefs.bgmVolume}
             sfxVolume={audioPrefs.sfxVolume}
+            rainMode={audioPrefs.rainMode}
+            fireplaceEnabled={audioPrefs.fireplaceEnabled}
             onToggleBgm={() => {
               const next = soundEngine.updatePrefs({ bgmEnabled: !audioPrefs.bgmEnabled });
               setAudioPrefs(next);
@@ -519,6 +755,23 @@ export const App: React.FC = () => {
             }}
             onChangeBgmVol={(v) => setAudioPrefs(soundEngine.updatePrefs({ bgmVolume: v }))}
             onChangeSfxVol={(v) => setAudioPrefs(soundEngine.updatePrefs({ sfxVolume: v }))}
+            onCycleRainMode={() => {
+              const nextMode =
+                audioPrefs.rainMode === 'auto'
+                  ? 'on'
+                  : audioPrefs.rainMode === 'on'
+                  ? 'off'
+                  : 'auto';
+              setAudioPrefs(soundEngine.updatePrefs({ rainMode: nextMode }));
+              soundEngine.playSfx('tap');
+            }}
+            onToggleFireplace={() => {
+              const next = soundEngine.updatePrefs({
+                fireplaceEnabled: !audioPrefs.fireplaceEnabled
+              });
+              setAudioPrefs(next);
+              soundEngine.playSfx('tap');
+            }}
             onClose={() => {
               soundEngine.playSfx('tap');
               setDrawer('none');
@@ -529,9 +782,20 @@ export const App: React.FC = () => {
         {drawer === 'notebook' && (
           <NotebookDrawer
             entries={keepsakes}
+            photos={mergedPhotos}
+            playingVoiceId={voiceState.playingClipId}
+            onPlayVoiceClip={(clipId) => {
+              soundEngine.unlock();
+              const played = voicePlayer.playClipById(clipId);
+              if (played) {
+                showDogSpeech(played.quote, 5200);
+              }
+            }}
             onToggleStar={(id) => {
               soundEngine.playSfx('tap');
-              setKeepsakes((prev) => prev.map((e) => (e.id === id ? { ...e, starred: !e.starred } : e)));
+              setKeepsakes((prev) =>
+                prev.map((e) => (e.id === id ? { ...e, starred: !e.starred } : e))
+              );
             }}
             onClose={() => {
               soundEngine.playSfx('tap');
@@ -543,12 +807,27 @@ export const App: React.FC = () => {
         {zoomedPolaroid && (
           <PolaroidModal
             photo={zoomedPolaroid}
+            isCustomized={Boolean(customPhotos[zoomedPolaroid.id])}
+            onSwapPhoto={(photoId, dataUrl) => {
+              soundEngine.playSfx('shutter');
+              setCustomPhotos((prev) => ({ ...prev, [photoId]: dataUrl }));
+            }}
+            onResetPhoto={(photoId) => {
+              soundEngine.playSfx('tap');
+              setCustomPhotos((prev) => {
+                const copy = { ...prev };
+                delete copy[photoId];
+                return copy;
+              });
+            }}
             onClose={() => {
               soundEngine.playSfx('tap');
-              setZoomedPolaroid(null);
+              setZoomedPolaroidId(null);
             }}
           />
         )}
+
+        {showBreathing && <BreathingModal onClose={() => setShowBreathing(false)} />}
 
         {showIntro && (
           <WelcomeIntro

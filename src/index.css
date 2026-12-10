@@ -62,12 +62,80 @@
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
+@keyframes ianKiss {
+  0% { transform: translateY(0) scale(1) rotate(0deg); }
+  30% { transform: translateY(-6px) scale(1.06) rotate(-4deg); }
+  65% { transform: translateY(-3px) scale(1.04) rotate(3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes ianHop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-13px) scale(1.05, 0.96); }
+  55% { transform: translateY(-2px) scale(0.98, 1.03); }
+  78% { transform: translateY(-7px) scale(1.02); }
+}
+
+@keyframes ianSway {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  25% { transform: rotate(-5deg) translateX(-3px); }
+  75% { transform: rotate(5deg) translateX(3px); }
+}
+
+@keyframes ianGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 3px 3px rgba(74, 50, 34, 0.22)); }
+  50% { transform: scale(1.06) translateY(-4px); filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85)); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.72; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes neonPulse {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(251, 113, 133, 0.55)); }
+  50% { filter: drop-shadow(0 0 10px rgba(251, 113, 133, 0.95)); }
+}
+
+@keyframes voiceBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
 .animate-float-idle {
   animation: floatIdle 3.2s ease-in-out infinite;
 }
 
 .animate-pet-bounce {
   animation: petBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-ian-kiss {
+  animation: ianKiss 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-ian-hop {
+  animation: ianHop 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-ian-sway {
+  animation: ianSway 0.85s ease-in-out 2;
+}
+
+.animate-ian-glow {
+  animation: ianGlow 0.95s ease-in-out;
+}
+
+.animate-twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.animate-neon-pulse {
+  animation: neonPulse 2.6s ease-in-out infinite;
+}
+
+.animate-voice-bar {
+  animation: voiceBar 0.75s ease-in-out infinite;
 }
 
 .animate-dish-jiggle {

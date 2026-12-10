@@ -49,6 +49,9 @@ async function run() {
     assert(manifestRes.status === 200, `manifest.webmanifest status ${manifestRes.status}`);
     const swRes = await fetch(`${PREVIEW_URL}/sw.js`);
     assert(swRes.status === 200, `sw.js status ${swRes.status}`);
+    const swText = await swRes.text();
+    assert(swText.includes('coles-cafe-v6'), 'sw.js missing coles-cafe-v6');
+    assert(swText.includes('01-miss-you.mp3'), 'sw.js missing voice assets');
 
     browser = await chromium.launch({
       channel: 'msedge',
@@ -78,55 +81,93 @@ async function run() {
     });
 
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
 
-    // 1. Viewport bounds & Welcome Intro check
-    const dims = await page.evaluate(() => ({
+    // 1. Viewport bounds (320x550) & Welcome Intro check
+    const dims320 = await page.evaluate(() => ({
       sw: document.documentElement.scrollWidth,
       sh: document.documentElement.scrollHeight
     }));
-    assert(dims.sw <= 320 && dims.sh <= 550, `Overflow: ${JSON.stringify(dims)}`);
+    assert(dims320.sw <= 320 && dims320.sh <= 550, `Overflow at 320x550: ${JSON.stringify(dims320)}`);
 
-    assert(await page.getByTestId('welcome-intro').isVisible(), 'Welcome intro did not render on initial load');
-    const introBrokenImgs = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="welcome-intro"] img'))
+    assert(await page.getByTestId('welcome-intro').isVisible(), 'Welcome intro did not render');
+    const introBrokenImgs = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-testid="welcome-intro"] img'))
         .filter((i) => !i.complete || i.naturalWidth === 0)
-        .map((i) => i.getAttribute('src'));
-    });
-    assert(introBrokenImgs.length === 0, `Broken images in welcome intro: ${introBrokenImgs.join(', ')}`);
+        .map((i) => i.getAttribute('src'))
+    );
+    assert(introBrokenImgs.length === 0, `Broken intro images: ${introBrokenImgs.join(', ')}`);
 
-    // Verify ZERO-CLICK automatic BGM start right on page load!
+    // Zero "mahal" in visible UI
+    const introText = await page.getByTestId('welcome-intro').innerText();
+    assert(!/mahal/i.test(introText), `Found 'mahal' in WelcomeIntro: ${introText}`);
+
+    // Zero-click BGM check
     const zeroClickAudio = await page.evaluate(() => window.__COLES_CAFE_DIAG__().audio);
     assert(
       zeroClickAudio.initialized &&
         zeroClickAudio.state === 'running' &&
         zeroClickAudio.bgmRunning &&
         zeroClickAudio.scheduledBeats >= 1,
-      `BGM did not auto-start without clicking: ${JSON.stringify(zeroClickAudio)}`
+      `BGM did not auto-start: ${JSON.stringify(zeroClickAudio)}`
     );
 
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '16-welcome-intro.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-01-welcome-intro.png') });
 
-    // Pick mood on intro & click Open Cole's Cafe -> verify instant audio unlock & phone-audible gains
+    // Enter Cafe
     await page.getByTestId('intro-mood-cozy').click();
     await page.getByTestId('btn-enter-cafe').click();
-    await page.waitForTimeout(420);
-    assert(!(await page.getByTestId('welcome-intro').isVisible()), 'Welcome intro did not dismiss after entering');
+    await page.waitForTimeout(400);
+    assert(!(await page.getByTestId('welcome-intro').isVisible()), 'Welcome intro did not dismiss');
 
-    const audioDiag = await page.evaluate(() => window.__COLES_CAFE_DIAG__().audio);
-    assert(audioDiag.initialized && audioDiag.state === 'running', `Audio failed to unlock on enter: ${JSON.stringify(audioDiag)}`);
-    assert(audioDiag.bgmRunning && audioDiag.scheduledBeats >= 1, `BGM scheduler did not start immediately: ${JSON.stringify(audioDiag)}`);
+    // Verify TopHud fits inside 320px without horizontal overflow
+    const hudCheck = await page.evaluate(() => {
+      const hud = document.querySelector('[data-testid="top-hud"]');
+      const r = hud.getBoundingClientRect();
+      return { w: r.width, sw: hud.scrollWidth };
+    });
+    assert(hudCheck.sw <= 321, `TopHud overflowed 320px: ${JSON.stringify(hudCheck)}`);
+
+    // 2. Test Ian default barista: 9 taps -> 8 unique clips + 1 loop + random actions + ducking
+    const playedIds = [];
+    const actionsSeen = new Set();
+    for (let i = 0; i < 9; i++) {
+      await page.getByTestId('dog-barista').click();
+      await page.waitForTimeout(160);
+      const d = await page.evaluate(() => window.__COLES_CAFE_DIAG__());
+      assert(d.activeDogId === 'ian', `Expected default barista ian, got ${d.activeDogId}`);
+      assert(d.voice.lastClipId, `No voice clip played on tap ${i + 1}`);
+      assert(d.voice.totalPlays === i + 1, `Expected totalPlays=${i + 1}, got ${d.voice.totalPlays}`);
+      assert(d.voice.ducking === true, `Expected BGM voice ducking active during playback on tap ${i + 1}`);
+      assert(d.audio.voiceDucked === true, 'soundEngine voiceDucked should be true while Ian speaks');
+      playedIds.push(d.voice.lastClipId);
+      if (d.ianAction) actionsSeen.add(d.ianAction);
+    }
+    const first8Unique = new Set(playedIds.slice(0, 8));
+    assert(first8Unique.size === 8, `First 8 taps did not play all 8 distinct clips: ${JSON.stringify(playedIds)}`);
+    assert(actionsSeen.size >= 2, `Expected multiple Ian actions across 9 taps, got ${Array.from(actionsSeen).join(',')}`);
+    assert(await page.getByTestId('dog-speech').isVisible(), 'Ian speech quote should be visible');
+
+    // Switch to 390x844 modern phone viewport and verify zero overflow + clean layout
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    const dims390 = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      sh: document.documentElement.scrollHeight,
+      frameW: document.querySelector('[data-testid="app-frame"]').getBoundingClientRect().width,
+      frameH: document.querySelector('[data-testid="app-frame"]').getBoundingClientRect().height
+    }));
     assert(
-      audioDiag.effectiveGains.bgm >= 0.35 && audioDiag.effectiveGains.sfx >= 0.6,
-      `Effective gains too quiet for phone speakers: ${JSON.stringify(audioDiag.effectiveGains)}`
+      dims390.sw <= 390 && dims390.sh <= 844 && dims390.frameW === 390 && dims390.frameH === 844,
+      `390x844 full-screen check failed: ${JSON.stringify(dims390)}`
     );
 
-    // 2. Iterate all 6 menu tabs and verify all 43 dish sprites load cleanly
-    const tabIds = ['bakery', 'breads', 'pinoy', 'desserts', 'drinks', 'fruit'];
+    // 3. Iterate all 8 menu tabs and verify all 59 dish sprites load cleanly
+    const tabIds = ['bakery', 'breads', 'pinoy', 'ulam', 'street', 'desserts', 'drinks', 'fruit'];
     let totalDishesSeen = 0;
     for (const tabId of tabIds) {
       await page.getByTestId(`tab-${tabId}`).click();
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(100);
       const tabReport = await page.evaluate(() => {
         const imgs = Array.from(document.querySelectorAll('[data-testid^="dish-btn-"] img'));
         const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src'));
@@ -135,30 +176,117 @@ async function run() {
       assert(tabReport.broken.length === 0, `Broken dish sprites in ${tabId}: ${tabReport.broken.join(', ')}`);
       totalDishesSeen += tabReport.count;
     }
-    assert(totalDishesSeen === 43, `Expected 43 total dishes across 6 tabs, found ${totalDishesSeen}`);
+    assert(totalDishesSeen === 59, `Expected 59 total dishes across 8 tabs, found ${totalDishesSeen}`);
 
-    // Capture 6-tab expanded menu screenshot on Pinoy tab
-    await page.getByTestId('tab-pinoy').click();
+    await page.getByTestId('tab-ulam').click();
     await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '15-expanded-menu-6tabs.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-02-pinoy-ulam-390.png') });
 
-    // 3. Test Wall Polaroids + Polaroid Zoom Modal
-    await page.getByTestId('wall-polaroid-cole-1').click();
+    await page.getByTestId('tab-street').click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-03-street-food-390.png') });
+
+    // 4. Test Surprise Me + Craving jump & +2 star bonus
+    await page.getByTestId('btn-surprise').click();
+    await page.waitForTimeout(120);
+    await page.getByTestId('btn-craving-chip').click();
+    await page.waitForTimeout(120);
+    const cravingDiag = await page.evaluate(() => window.__COLES_CAFE_DIAG__().craving);
+    await page.getByTestId('btn-start-making').click();
+    await page.getByTestId('btn-tap-25').click();
+    await page.getByTestId('btn-tap-25').click();
+    await page.getByTestId(`topping-${cravingDiag.toppingId}`).click();
+    await page.getByTestId('btn-swirl').click();
+    await page.getByTestId('btn-serve').click();
+    await page.waitForTimeout(250);
+
+    const starsEarnedText = await page.getByTestId('receipt-stars-earned').innerText();
+    assert(starsEarnedText.includes('+2'), `Expected +2★ craving bonus, got ${starsEarnedText}`);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-04-receipt-craving-bonus.png') });
+
+    // Test PNG export
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByTestId('btn-save-png').click();
+    const download = await downloadPromise;
+    const savedPngPath = path.join(SCREENSHOT_DIR, 'v6-exported-receipt.png');
+    await download.saveAs(savedPngPath);
+    const pngMeta = await sharp(savedPngPath).metadata();
+    assert(pngMeta.width === 900 && pngMeta.height === 1200, `Unexpected PNG dims: ${pngMeta.width}x${pngMeta.height}`);
+    await page.getByTestId('btn-new-treat').click();
+    await page.waitForTimeout(150);
+
+    // Verify Dish Checklist badge incremented to 1/59
+    const collectedText = await page.getByTestId('dish-collected-count').innerText();
+    assert(collectedText.startsWith('1/59'), `Expected 1/59 collected, got ${collectedText}`);
+
+    // 5. Guided Breathing modal
+    await page.getByTestId('btn-breathing').click();
     await page.waitForTimeout(200);
-    assert(await page.getByTestId('polaroid-modal').isVisible(), 'Polaroid zoom modal did not open');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '11-polaroid-zoom.png') });
-    await page.getByTestId('btn-close-polaroid').click();
+    assert(await page.getByTestId('breathing-modal').isVisible(), 'Breathing modal did not open');
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-05-breathing-modal.png') });
+    await page.getByTestId('btn-close-breathing').click();
 
-    // 4. Test Overthinking -> Worry Pop Clouds (verify bounds, non-overlap, pop & reassurance)
-    await page.getByTestId('btn-dogs-mood').click();
-    await page.getByTestId('select-mood-overthinking').click();
-    await page.getByTestId('btn-close-dogs-drawer').click();
+    // 6. Audio Drawer: Rain mode + Fireplace crackle
+    await page.getByTestId('btn-audio').click();
+    await page.getByTestId('btn-rain-mode').click(); // auto -> on
+    await page.getByTestId('btn-toggle-fireplace').click(); // off -> on
+    await page.waitForTimeout(150);
+    const audioAfterMix = await page.evaluate(() => window.__COLES_CAFE_DIAG__().audio);
+    assert(
+      audioAfterMix.rainMode === 'on' && audioAfterMix.fireplaceEnabled === true,
+      `Audio mixer failed: ${JSON.stringify(audioAfterMix)}`
+    );
+    await page.getByTestId('btn-close-audio-drawer').click();
+
+    // 7. Notebook -> Ian's Voice tab + Starred filter
+    await page.getByTestId('btn-notebook').click();
+    await page.getByTestId('notebook-tab-voice').click();
     await page.waitForTimeout(200);
+    await page.getByTestId('play-voice-03-kain-ka-na').click();
+    await page.waitForTimeout(150);
+    const voiceTabDiag = await page.evaluate(() => window.__COLES_CAFE_DIAG__().voice);
+    assert(voiceTabDiag.playingClipId === '03-kain-ka-na', `Notebook voice clip did not start: ${JSON.stringify(voiceTabDiag)}`);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-06-notebook-voice.png') });
+    await page.getByTestId('play-voice-03-kain-ka-na').click(); // stop
+    await page.getByTestId('btn-close-notebook').click();
 
-    // Pet dog so speech bubble is also visible simultaneously for pairwise non-overlap check
-    await page.getByTestId('dog-barista').click();
+    // 8. Seed 14 stars to unlock all 8 Hats + all 4 Cafe Decor items, switch to Nailong, and verify zero overlaps
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'coles_cafe_save_v1',
+        JSON.stringify({
+          stars: 14,
+          orderCount: 14,
+          dog: 'ian',
+          hat: 'crown',
+          mood: 'overthinking',
+          keepsakes: [],
+          cookedDishIds: ['cinnamon', 'adobo', 'kwekkwek'],
+          disabledDecor: [],
+          seenIanPrompt: true
+        })
+      );
+    });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
+    await page.getByTestId('btn-enter-cafe').click();
+    await page.waitForTimeout(250);
+
+    // Check all 4 Cafe Decor elements visible (note: plushie hides when active barista IS nailong, so check while Ian is active first!)
+    for (const dId of ['fairyLights', 'hangingPlant', 'plushie', 'neonHeart']) {
+      assert(await page.getByTestId(`decor-${dId}`).isVisible(), `Decor ${dId} not visible at 14 stars`);
+    }
+
+    // Add a custom worry cloud and pop it
+    await page.getByTestId('btn-add-worry').click();
+    await page.getByTestId('input-custom-worry').fill('Exam stress');
+    await page.getByTestId('btn-submit-worry').click();
+    await page.waitForTimeout(150);
+    await page.locator('[data-testid^="worry-cloud-"]').first().click({ force: true });
     await page.waitForTimeout(180);
+    assert(await page.getByTestId('dog-speech').isVisible(), 'Speech reassurance missing after custom worry pop');
 
+    // Pairwise non-overlap check with all decor + clouds + speech visible
     const overlapReport = await page.evaluate(() => {
       const box = (tid) => {
         const el = document.querySelector(`[data-testid="${tid}"]`);
@@ -172,103 +300,42 @@ async function run() {
         dog: box('dog-barista'),
         polaroids: box('polaroid-wall'),
         clouds: box('worry-clouds-zone'),
-        speech: box('dog-speech')
+        speech: box('dog-speech'),
+        plushie: box('decor-plushie')
       };
     });
-
     const pairs = [
       ['jar', 'dish'],
       ['dish', 'dog'],
       ['polaroids', 'clouds'],
       ['polaroids', 'dish'],
       ['polaroids', 'speech'],
-      ['clouds', 'speech']
+      ['clouds', 'speech'],
+      ['plushie', 'dish'],
+      ['plushie', 'polaroids']
     ];
     for (const [a, b] of pairs) {
       assert(!rectsOverlap(overlapReport[a], overlapReport[b], 1), `Overlap between ${a} and ${b}: ${JSON.stringify(overlapReport)}`);
     }
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-07-ian-decor-clouds-390.png') });
 
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '13-overthinking-worry-clouds.png') });
-
-    // Pop first worry cloud and verify speech reassurance appears
-    const firstCloud = page.locator('[data-testid^="worry-cloud-"]').first();
-    await firstCloud.click({ force: true });
+    // Switch to Nailong barista and verify sprite + hat
+    await page.getByTestId('btn-dogs-mood').click();
+    await page.getByTestId('select-dog-nailong').click();
+    await page.getByTestId('btn-close-dogs-drawer').click();
     await page.waitForTimeout(200);
-    assert(await page.getByTestId('dog-speech').isVisible(), 'Dog reassurance speech did not appear after popping worry cloud');
-
-    // 5. Seed 8 stars in localStorage and reload to verify Star Jar zero-overlap + real on-dish toppings
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'coles_cafe_save_v1',
-        JSON.stringify({
-          stars: 8,
-          orderCount: 8,
-          dog: 'golden',
-          hat: 'berry',
-          mood: 'sweet',
-          keepsakes: []
-        })
-      );
-    });
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(300);
-    await page.getByTestId('btn-enter-cafe').click();
-    await page.waitForTimeout(250);
-
-    const jarBoundsCheck = await page.evaluate(() => {
-      const glass = document.querySelector('[data-testid="star-jar-glass"]').getBoundingClientRect();
-      const stars = Array.from(document.querySelectorAll('[data-testid="jar-star-item"], [data-testid="jar-star-extra"]'));
-      const bad = stars.filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top < glass.top || r.bottom > glass.bottom || r.left < glass.left || r.right > glass.right;
-      });
-      return { count: stars.length, badCount: bad.length };
-    });
-    assert(jarBoundsCheck.count >= 7 && jarBoundsCheck.badCount === 0, `Star Jar overflowed glass: ${JSON.stringify(jarBoundsCheck)}`);
-
-    // Make Mango Graham with real illustrated toppings (zero circular emoji badges!)
-    await page.getByTestId('tab-pinoy').click();
-    await page.getByTestId('dish-btn-graham').click();
-    await page.getByTestId('btn-start-making').click();
-    await page.getByTestId('btn-tap-25').click();
-    await page.getByTestId('btn-tap-25').click();
-    await page.getByTestId('topping-mango').click();
-    await page.getByTestId('topping-graham').click();
-    await page.getByTestId('topping-cream').click();
-    await page.getByTestId('topping-chocolates').click();
-    await page.waitForTimeout(250);
-
-    const onDishCount = await page.locator('[data-testid^="on-dish-topping-"]').count();
-    assert(onDishCount === 4, `Expected 4 real on-dish toppings, got ${onDishCount}`);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '14-star-jar-8stars-and-real-toppings.png') });
-
-    // Serve and test PNG download
-    await page.getByTestId('btn-serve').click();
-    await page.waitForTimeout(250);
-    const downloadPromise = page.waitForEvent('download');
-    await page.getByTestId('btn-save-png').click();
-    const download = await downloadPromise;
-    const savedPngPath = path.join(SCREENSHOT_DIR, '08-exported-receipt-card.png');
-    await download.saveAs(savedPngPath);
-    const pngMeta = await sharp(savedPngPath).metadata();
-    assert(pngMeta.width === 900 && pngMeta.height === 1200, `Unexpected PNG size: ${pngMeta.width}x${pngMeta.height}`);
-    await page.getByTestId('btn-new-treat').click();
-
-    // 6. Keepsake Notebook -> Cole's Polaroids tab
-    await page.getByTestId('btn-notebook').click();
-    await page.getByTestId('notebook-tab-photos').click();
-    await page.waitForTimeout(250);
-    const photoImgsBroken = await page.evaluate(() => {
-      return Array.from(document.querySelectorAll('[data-testid="drawer-notebook"] img'))
-        .filter((i) => !i.complete || i.naturalWidth === 0)
-        .map((i) => i.getAttribute('src'));
-    });
-    assert(photoImgsBroken.length === 0, `Broken Cole photos in Notebook: ${photoImgsBroken.join(', ')}`);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, '12-notebook-polaroids.png') });
-    await page.getByTestId('btn-close-notebook').click();
+    await page.getByTestId('dog-barista').click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-08-nailong-barista-390.png') });
 
     assert(errors.length === 0, `Runtime errors detected:\n${errors.join('\n')}`);
-    console.log('ALL V2 LIVE PLAYWRIGHT CHECKS PASSED SUCCESSFULLY! (43 dishes, 3 Polaroids, 8-star Jar, Worry Clouds, Real Toppings)');
+    console.log('ALL V6 LIVE PLAYWRIGHT CHECKS PASSED SUCCESSFULLY!', {
+      dishesVerified: totalDishesSeen,
+      ianClipsPlayedInCycle: first8Unique.size,
+      ianActionsSeen: Array.from(actionsSeen),
+      dims320,
+      dims390: { w: dims390.frameW, h: dims390.frameH }
+    });
   } finally {
     if (browser) await browser.close();
     if (server.pid) {

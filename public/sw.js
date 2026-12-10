@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coles-cafe-v5';
+const CACHE_NAME = 'coles-cafe-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,9 +10,19 @@ const CORE_ASSETS = [
   './assets/cole-1.jpg',
   './assets/cole-2.jpg',
   './assets/cole-3.jpg',
+  './assets/barista-ian.png',
+  './assets/barista-nailong.png',
   './assets/dog-golden.png',
   './assets/dog-pom.png',
   './assets/dog-bully.png',
+  './assets/voice/01-miss-you.mp3',
+  './assets/voice/02-love-you.mp3',
+  './assets/voice/03-kain-ka-na.mp3',
+  './assets/voice/04-wag-papalipas.mp3',
+  './assets/voice/05-love-you-so-much.mp3',
+  './assets/voice/06-kiss-mo-ako.mp3',
+  './assets/voice/07-tulog-ka-na.mp3',
+  './assets/voice/08-good-luck-quiz.mp3',
   './assets/dish-cinnamon.png',
   './assets/dish-bread.png',
   './assets/dish-brownie.png',
@@ -55,7 +65,24 @@ const CORE_ASSETS = [
   './assets/dish-milkshake.png',
   './assets/dish-macchiato.png',
   './assets/dish-honeydewsago.png',
-  './assets/dish-applepie.png'
+  './assets/dish-applepie.png',
+  './assets/dish-adobo.png',
+  './assets/dish-sinigang.png',
+  './assets/dish-sisig.png',
+  './assets/dish-tapsilog.png',
+  './assets/dish-pancit.png',
+  './assets/dish-arrozcaldo.png',
+  './assets/dish-lumpia.png',
+  './assets/dish-karekare.png',
+  './assets/dish-kwekkwek.png',
+  './assets/dish-fishball.png',
+  './assets/dish-bbq.png',
+  './assets/dish-siomai.png',
+  './assets/dish-dirtyicecream.png',
+  './assets/dish-bananacue.png',
+  './assets/dish-cheesesticks.png',
+  './assets/dish-sweetcorn.png'
+  /*__BUILD_ASSETS__*/
 ];
 
 self.addEventListener('install', (event) => {
@@ -77,6 +104,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never serve a stale service worker script from cache
+  if (url.pathname.endsWith('/sw.js') || url.pathname === '/sw.js') {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
+
   // Network-first for HTML navigations so phones always pick up the newest build immediately when online
   if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
@@ -88,13 +121,17 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+        .catch(() =>
+          caches
+            .match(event.request, { ignoreSearch: true, ignoreVary: true })
+            .then((c) => c || caches.match('./index.html', { ignoreSearch: true, ignoreVary: true }))
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true, ignoreVary: true }).then((cached) => {
       const networkFetch = fetch(event.request)
         .then((res) => {
           if (res && res.status === 200) {
@@ -103,7 +140,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || caches.match(event.request.url, { ignoreSearch: true, ignoreVary: true }));
 
       return cached || networkFetch;
     })
