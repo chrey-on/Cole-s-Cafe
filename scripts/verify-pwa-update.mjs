@@ -73,8 +73,8 @@ async function run() {
       await Promise.all(regs.map((r) => r.unregister()));
       const keys = await caches.keys();
       await Promise.all(keys.map((k) => caches.delete(k)));
-      const oldCache = await caches.open('coles-cafe-v5');
-      await oldCache.put('./', new Response('old-v5-html'));
+      const oldCache = await caches.open('coles-cafe-v6');
+      await oldCache.put('./', new Response('old-v6-html'));
       localStorage.setItem(
         'coles_cafe_save_v1',
         JSON.stringify({
@@ -112,8 +112,8 @@ async function run() {
     });
     assert(cachesList.active && cachesList.controlled, `Service Worker not controlling page: ${JSON.stringify(cachesList)}`);
     assert(
-      cachesList.keys.includes('coles-cafe-v6') && !cachesList.keys.includes('coles-cafe-v5'),
-      `Expected only coles-cafe-v6 cache, got: ${JSON.stringify(cachesList.keys)}`
+      cachesList.keys.includes('coles-cafe-v7') && !cachesList.keys.includes('coles-cafe-v6'),
+      `Expected only coles-cafe-v7 cache, got: ${JSON.stringify(cachesList.keys)}`
     );
 
     // Dismiss intro and verify preserved v5 progress + "Say hi to Ian!" prompt pill

@@ -39,13 +39,13 @@ export const DOGS: Record<DogId, DogBarista> = {
   nailong: {
     id: 'nailong',
     name: 'Nailong',
-    breed: 'Milk Dragon',
+    breed: 'Dinosaur',
     role: 'Snack Mascot',
     sprite: './assets/barista-nailong.png',
     accentBg: '#fef08a',
     hatAnchor: { topPercent: 0, leftPercent: 50, widthPx: 38, rotateDeg: 2 },
     lines: [
-      '*happy dragon wiggle*',
+      '*happy dino wiggle*',
       'Extra snacks for Cole!',
       'Boba + street food time!',
       'Rawr means I love snacks!'

@@ -50,7 +50,7 @@ async function run() {
     const swRes = await fetch(`${PREVIEW_URL}/sw.js`);
     assert(swRes.status === 200, `sw.js status ${swRes.status}`);
     const swText = await swRes.text();
-    assert(swText.includes('coles-cafe-v6'), 'sw.js missing coles-cafe-v6');
+    assert(swText.includes('coles-cafe-v7'), 'sw.js missing coles-cafe-v7');
     assert(swText.includes('01-miss-you.mp3'), 'sw.js missing voice assets');
 
     browser = await chromium.launch({
@@ -319,8 +319,13 @@ async function run() {
     }
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'v6-07-ian-decor-clouds-390.png') });
 
-    // Switch to Nailong barista and verify sprite + hat
+    // Switch to Nailong barista and verify Dinosaur label + sprite + hat
     await page.getByTestId('btn-dogs-mood').click();
+    const nailongCardText = await page.getByTestId('select-dog-nailong').innerText();
+    assert(
+      nailongCardText.includes('Dinosaur') && !/milk|dragon/i.test(nailongCardText),
+      `Expected Nailong card to say Dinosaur, got: ${nailongCardText}`
+    );
     await page.getByTestId('select-dog-nailong').click();
     await page.getByTestId('btn-close-dogs-drawer').click();
     await page.waitForTimeout(200);
