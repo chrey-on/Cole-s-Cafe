@@ -55,7 +55,7 @@ const DISH_SVGS = {
     <ellipse cx="256" cy="276" rx="44" ry="26" fill="#fffaf2" stroke="${INK}" stroke-width="7"/>
     <circle cx="256" cy="272" r="16" fill="#fbbf24" stroke="#d97706" stroke-width="4"/>
     <circle cx="176" cy="296" r="14" fill="#22c55e" stroke="${INK}" stroke-width="5"/>
-    <path d="M 326 274 Q 344 264 352 280" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="332" cy="284" r="6" fill="#fde047"/><circle cx="344" cy="296" r="5" fill="#d97706"/>
   `,
 
   'dish-tapsilog.png': plateBase(`

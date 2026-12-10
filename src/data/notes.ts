@@ -181,7 +181,7 @@ export const MOOD_NOTES: Record<MoodId, string[]> = {
     'Extra marshmallows, extra caramel, extra hugs waiting for you.',
     'Don’t forget: you’re always worth spoiling.',
     'One bite for Cole, zero bites for stress!',
-    'Sending you virtual sugar, spice, and everything nice.'
+    'Sending you virtual sugar, warmth, and everything nice.'
   ]
 };
 

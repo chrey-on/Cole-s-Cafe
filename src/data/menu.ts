@@ -317,7 +317,7 @@ export const DISHES: MenuDish[] = [
     toppings: [t('honeydew', 'Extra Honeydew', '#4ade80', 'honeydew'), t('sago', 'Extra Sago', '#ffffff', 'sago'), t('lychee', 'Lychee', '#fbcfe8', 'lychee'), t('cream', 'Sweet Cream', '#fffbeb', 'cream')]
   },
   {
-    id: 'applepie', category: 'fruit', name: 'Warm Apple Pie', subtitle: 'Spiced cinnamon apples & crust',
+    id: 'applepie', category: 'fruit', name: 'Warm Apple Pie', subtitle: 'Sweet cinnamon apples & crust',
     sprite: './assets/dish-applepie.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
     actionLabel: 'Warm Bake', finishLabel: 'Plate Warm',
     toppings: [t('apple', 'Baked Apples', '#ef4444', 'apple'), t('icecream', 'Vanilla Scoop', '#fffbeb', 'icecream'), t('cinnamon', 'Cinnamon', '#9a3412', 'cinnamon'), t('caramel', 'Caramel', '#d97706', 'caramel')]
@@ -328,25 +328,25 @@ export const DISHES: MenuDish[] = [
     id: 'adobo', category: 'ulam', name: 'Pork & Chicken Adobo', subtitle: 'Soy-garlic braised comfort bowl',
     sprite: './assets/dish-adobo.png', prepStyle: 'warm', isWarm: true, pourColor: '#78350f', toppingZone: 'bowl',
     actionLabel: 'Simmer Glaze', finishLabel: 'Plate Warm',
-    toppings: [t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('egg', 'Boiled Egg', '#fbbf24', 'egg'), t('chilioil', 'Chili Oil', '#dc2626', 'chilioil'), t('chicharon', 'Chicharon', '#fbbf24', 'chicharon')]
+    toppings: [t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('egg', 'Boiled Egg', '#fbbf24', 'egg'), t('garlicbits', 'Toasted Garlic', '#d97706', 'garlicbits'), t('chicharon', 'Chicharon', '#fbbf24', 'chicharon')]
   },
   {
     id: 'sinigang', category: 'ulam', name: 'Hot Sinigang Bowl', subtitle: 'Tangy tamarind broth & veggies',
     sprite: './assets/dish-sinigang.png', prepStyle: 'pour', isWarm: true, pourColor: '#fb923c', toppingZone: 'bowl',
     actionLabel: 'Ladle Broth', finishLabel: 'Swirl Warm',
-    toppings: [t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('toyomansi', 'Patis & Chili', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chilioil', 'Sili Kick', '#dc2626', 'chilioil')]
+    toppings: [t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('toyomansi', 'Patis & Calamansi', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('garlicbits', 'Toasted Garlic', '#d97706', 'garlicbits')]
   },
   {
     id: 'sisig', category: 'ulam', name: 'Crispy Sizzling Sisig', subtitle: 'Crunchy pork, egg & calamansi',
     sprite: './assets/dish-sisig.png', prepStyle: 'warm', isWarm: true, pourColor: '#d97706', toppingZone: 'plate',
     actionLabel: 'Sizzle Crisp', finishLabel: 'Toss Hot',
-    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chicharon', 'Extra Chicharon', '#fbbf24', 'chicharon'), t('chilioil', 'Chili Kick', '#dc2626', 'chilioil')]
+    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('chicharon', 'Extra Chicharon', '#fbbf24', 'chicharon'), t('mayo', 'Creamy Mayo', '#fffbeb', 'mayo')]
   },
   {
     id: 'tapsilog', category: 'ulam', name: 'Beef Tapsilog', subtitle: 'Sweet-savory tapa, sinangag & egg',
     sprite: './assets/dish-tapsilog.png', prepStyle: 'warm', isWarm: true, pourColor: '#92400e', toppingZone: 'plate',
     actionLabel: 'Sear Tapa', finishLabel: 'Plate Warm',
-    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('garlicrice', 'Extra Sinangag', '#fffbeb', 'garlicrice'), t('vinegar', 'Spiced Vinegar', '#fef3c7', 'vinegar'), t('chilioil', 'Chili Garlic', '#dc2626', 'chilioil')]
+    toppings: [t('egg', 'Sunny Egg', '#fbbf24', 'egg'), t('garlicrice', 'Extra Sinangag', '#fffbeb', 'garlicrice'), t('vinegar', 'Sweet Vinegar', '#fef3c7', 'vinegar'), t('garlicbits', 'Toasted Garlic', '#d97706', 'garlicbits')]
   },
   {
     id: 'pancit', category: 'ulam', name: 'Pancit Canton', subtitle: 'Savory stir-fried noodles & shrimp',
@@ -364,13 +364,13 @@ export const DISHES: MenuDish[] = [
     id: 'lumpia', category: 'ulam', name: 'Lumpiang Shanghai', subtitle: 'Crispy golden pork rolls & sweet dip',
     sprite: './assets/dish-lumpia.png', prepStyle: 'warm', isWarm: true, pourColor: '#f59e0b', toppingZone: 'plate',
     actionLabel: 'Crisp Rolls', finishLabel: 'Plate Crispy',
-    toppings: [t('sweetsauce', 'Sweet Chili', '#dc2626', 'sweetsauce'), t('vinegar', 'Spiced Vinegar', '#fef3c7', 'vinegar'), t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
+    toppings: [t('sweetsauce', 'Sweet & Sour', '#f97316', 'sweetsauce'), t('vinegar', 'Sweet Vinegar', '#fef3c7', 'vinegar'), t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
   },
   {
     id: 'karekare', category: 'ulam', name: 'Rich Kare-Kare', subtitle: 'Velvety peanut stew & bagoong',
     sprite: './assets/dish-karekare.png', prepStyle: 'pour', isWarm: true, pourColor: '#ea580c', toppingZone: 'bowl',
     actionLabel: 'Simmer Peanut', finishLabel: 'Swirl Rich',
-    toppings: [t('peanut', 'Crushed Peanut', '#b45309', 'peanut'), t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('chicharon', 'Crispy Bits', '#fbbf24', 'chicharon'), t('chilioil', 'Sili Oil', '#dc2626', 'chilioil')]
+    toppings: [t('peanut', 'Crushed Peanut', '#b45309', 'peanut'), t('garlicrice', 'Steamed Rice', '#fffbeb', 'garlicrice'), t('chicharon', 'Crispy Bits', '#fbbf24', 'chicharon'), t('toyomansi', 'Sweet Bagoong', '#7c2d12', 'toyomansi')]
   },
 
   // STREET FOOD (8)
@@ -378,25 +378,25 @@ export const DISHES: MenuDish[] = [
     id: 'kwekkwek', category: 'street', name: 'Crispy Kwek-Kwek', subtitle: 'Orange battered quail eggs on stick',
     sprite: './assets/dish-kwekkwek.png', prepStyle: 'warm', isWarm: true, pourColor: '#f97316', toppingZone: 'cup',
     actionLabel: 'Fry Crispy', finishLabel: 'Dip & Serve',
-    toppings: [t('vinegar', 'Manong Vinegar', '#fef3c7', 'vinegar'), t('sweetsauce', 'Sweet Sauce', '#92400e', 'sweetsauce'), t('chilioil', 'Spicy Kick', '#dc2626', 'chilioil'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
+    toppings: [t('vinegar', 'Manong Vinegar', '#fef3c7', 'vinegar'), t('sweetsauce', 'Sweet Sauce', '#92400e', 'sweetsauce'), t('cheesepowder', 'Cheese Powder', '#f97316', 'cheesepowder'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi')]
   },
   {
     id: 'fishball', category: 'street', name: 'Fishball & Kikiam', subtitle: 'Classic tusok-tusok street cup',
     sprite: './assets/dish-fishball.png', prepStyle: 'warm', isWarm: true, pourColor: '#78350f', toppingZone: 'cup',
     actionLabel: 'Skewer Warm', finishLabel: 'Dip Sauce',
-    toppings: [t('sweetsauce', 'Sweet Brown', '#92400e', 'sweetsauce'), t('vinegar', 'Spiced Suka', '#fef3c7', 'vinegar'), t('chilioil', 'Spicy Sauce', '#dc2626', 'chilioil'), t('cheesepowder', 'Cheese Dust', '#f97316', 'cheesepowder')]
+    toppings: [t('sweetsauce', 'Sweet Brown', '#92400e', 'sweetsauce'), t('vinegar', 'Sweet Vinegar', '#fef3c7', 'vinegar'), t('mayo', 'Garlic Mayo', '#fffbeb', 'mayo'), t('cheesepowder', 'Cheese Dust', '#f97316', 'cheesepowder')]
   },
   {
     id: 'bbq', category: 'street', name: 'Pork BBQ & Isaw', subtitle: 'Smoky caramelized street skewers',
     sprite: './assets/dish-bbq.png', prepStyle: 'warm', isWarm: true, pourColor: '#9a3412', toppingZone: 'plate',
     actionLabel: 'Grill & Baste', finishLabel: 'Plate Smoky',
-    toppings: [t('vinegar', 'Suka & Sili', '#fef3c7', 'vinegar'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('garlicrice', 'Java Rice', '#fffbeb', 'garlicrice'), t('chilioil', 'Chili Glaze', '#dc2626', 'chilioil')]
+    toppings: [t('vinegar', 'Sweet Vinegar', '#fef3c7', 'vinegar'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('garlicrice', 'Java Rice', '#fffbeb', 'garlicrice'), t('sweetsauce', 'Sweet BBQ Glaze', '#92400e', 'sweetsauce')]
   },
   {
-    id: 'siomai', category: 'street', name: 'Steamed Pork Siomai', subtitle: 'Juicy dimsum with chili-garlic & calamansi',
+    id: 'siomai', category: 'street', name: 'Steamed Pork Siomai', subtitle: 'Juicy dimsum with toasted garlic & toyomansi',
     sprite: './assets/dish-siomai.png', prepStyle: 'warm', isWarm: true, pourColor: '#fde047', toppingZone: 'plate',
     actionLabel: 'Steam Hot', finishLabel: 'Plate Warm',
-    toppings: [t('chilioil', 'Chili Garlic', '#dc2626', 'chilioil'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('garlicrice', 'Chili Rice', '#fffbeb', 'garlicrice')]
+    toppings: [t('garlicbits', 'Toasted Garlic', '#d97706', 'garlicbits'), t('toyomansi', 'Toyomansi', '#451a03', 'toyomansi'), t('calamansi', 'Calamansi', '#16a34a', 'calamansi'), t('garlicrice', 'Garlic Rice', '#fffbeb', 'garlicrice')]
   },
   {
     id: 'dirtyicecream', category: 'street', name: 'Sorbetes Cone', subtitle: 'Classic ube, mango & cheese scoops',
@@ -414,7 +414,7 @@ export const DISHES: MenuDish[] = [
     id: 'cheesesticks', category: 'street', name: 'Crispy Cheese Sticks', subtitle: 'Crunchy golden wrapper rolls & cheese dust',
     sprite: './assets/dish-cheesesticks.png', prepStyle: 'warm', isWarm: true, pourColor: '#fbbf24', toppingZone: 'cup',
     actionLabel: 'Crisp Sticks', finishLabel: 'Shake Dust',
-    toppings: [t('cheesepowder', 'Cheese Powder', '#f97316', 'cheesepowder'), t('sweetsauce', 'Mayo Ketchup', '#ef4444', 'sweetsauce'), t('chilioil', 'Spicy Dip', '#dc2626', 'chilioil'), t('cheese', 'Melted Cheese', '#fde047', 'cheese')]
+    toppings: [t('cheesepowder', 'Cheese Powder', '#f97316', 'cheesepowder'), t('sweetsauce', 'Mayo Ketchup', '#ef4444', 'sweetsauce'), t('mayo', 'Creamy Mayo', '#fffbeb', 'mayo'), t('cheese', 'Melted Cheese', '#fde047', 'cheese')]
   },
   {
     id: 'sweetcorn', category: 'street', name: 'Buttered Sweet Corn', subtitle: 'Warm golden kernels, butter & cheese',

@@ -50,7 +50,7 @@ async function run() {
     const swRes = await fetch(`${PREVIEW_URL}/sw.js`);
     assert(swRes.status === 200, `sw.js status ${swRes.status}`);
     const swText = await swRes.text();
-    assert(swText.includes('coles-cafe-v7'), 'sw.js missing coles-cafe-v7');
+    assert(swText.includes('coles-cafe-v8'), 'sw.js missing coles-cafe-v8');
     assert(swText.includes('01-miss-you.mp3'), 'sw.js missing voice assets');
 
     browser = await chromium.launch({

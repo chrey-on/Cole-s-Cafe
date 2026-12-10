@@ -31,7 +31,8 @@ export type ToppingVisualKind =
   | 'honeydew'
   | 'apple'
   | 'toyomansi'
-  | 'chilioil'
+  | 'garlicbits'
+  | 'mayo'
   | 'vinegar'
   | 'sweetsauce'
   | 'garlicrice'
@@ -257,16 +258,26 @@ export const FoodToppingSvg: React.FC<FoodToppingSvgProps> = ({ kind, className 
           />
         </svg>
       );
-    case 'chilioil':
+    case 'garlicbits':
+      return (
+        <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+          <circle cx="9.5" cy="16" r="3" fill="#d97706" stroke={INK} strokeWidth="1.2" />
+          <circle cx="16.5" cy="11.5" r="2.8" fill="#b45309" stroke={INK} strokeWidth="1.2" />
+          <circle cx="17.5" cy="18.5" r="2.8" fill="#fbbf24" stroke={INK} strokeWidth="1.2" />
+          <rect x="11" y="9" width="5" height="2.4" rx="1" fill="#16a34a" />
+        </svg>
+      );
+    case 'mayo':
       return (
         <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
           <path
-            d="M 14 5 C 14 5 21 13 21 18 A 7 7 0 1 1 7 18 C 7 13 14 5 14 5 Z"
-            fill="#dc2626"
+            d="M 6 19 C 6 14 10 12 12 11 C 13 7 15 6 15 6 C 16 9 18 11 20 12 C 23 13 23 16 22 19 C 21 22 7 22 6 19 Z"
+            fill="#fef9c3"
             stroke={INK}
             strokeWidth="1.7"
+            strokeLinejoin="round"
           />
-          <circle cx="12" cy="18" r="1.8" fill="#fef08a" />
+          <path d="M 11 16 Q 15 18 18 16" fill="none" stroke="#eab308" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       );
     case 'garlicrice':

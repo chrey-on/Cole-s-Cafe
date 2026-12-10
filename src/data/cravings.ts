@@ -15,7 +15,7 @@ const CRAVING_TEMPLATES: { dishId: string; line: string }[] = [
   { dishId: 'boba', line: 'Brown Sugar Boba run for my baby?' },
   { dishId: 'graham', line: 'Extra Mango Graham for Cole!' },
   { dishId: 'tapsilog', line: 'Warm Beef Tapsilog date, baby!' },
-  { dishId: 'siomai', line: 'Siomai + chili-garlic craving!' },
+  { dishId: 'siomai', line: 'Siomai + toyomansi craving!' },
   { dishId: 'matcha', line: 'Cozy Matcha Latte break, baby.' },
   { dishId: 'adobo', line: 'Comfort Adobo bowl for you!' },
   { dishId: 'fishball', line: 'Street food Fishball & Kikiam!' },
